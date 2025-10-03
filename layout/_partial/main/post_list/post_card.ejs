@@ -49,6 +49,9 @@ function div_default() {
   el += (post.title || post.seo_title) ? (post.title || post.seo_title) : date(post.date, config.date_format);
   el += '</h2>';
 
+  // Tags
+  el += partial('../article/post_tags', {post: post});
+
   // 摘要
   el += '<div class="excerpt';
   if (theme.plugins.heti && theme.plugins.heti.enable) {

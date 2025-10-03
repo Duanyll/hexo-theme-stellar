@@ -28,6 +28,7 @@ if (theme.plugins.heti && theme.plugins.heti.enable) {
 <%- partial('_partial/main/navbar/breadcrumb') %>
 <article class='md-text content<%- heti %> <%- post.layout %><%- post.indent ? ' indent' : '' %><%- scrollreveal() %>'>
 <%- layoutTitle() %>
+<%- partial('_partial/main/article/post_tags', {post: post}) %>
 <%- post.content %>
 <% if (theme.plugins.tianli_gpt.enable && ['all', 'post'].includes(theme.plugins.tianli_gpt.field)) { %>
   <%- partial('_partial/plugins/ai/tianli_gpt') %>
