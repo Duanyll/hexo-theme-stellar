@@ -72,6 +72,14 @@ article:
   related_posts:
     enable: false
     max_count: 5
+  # 过时文章提醒
+  outdated_notice:
+    enable: true
+    categories:
+      - '技术'
+    days: 730          # 超过多少天视为过时（730 天 ≈ 2 年）
+    color: warning     # note 颜色：warning / yellow / orange 等
+    message: '本文发布于 {{date}}，距今已超过两年，文中内容可能已经过时，请注意甄别。'
 
 search:
   service: local_search # local_search, todo...

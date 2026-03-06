@@ -28,6 +28,30 @@ if (theme.plugins.heti && theme.plugins.heti.enable) {
 <%- partial('_partial/main/navbar/breadcrumb') %>
 <article class='md-text content<%- heti %> <%- post.layout %><%- post.indent ? ' indent' : '' %><%- scrollreveal() %>'>
 <%- layoutTitle() %>
+<%
+var outdated = theme.article && theme.article.outdated_notice;
+if (outdated && outdated.enable) {
+  var cats = [];
+  if (page.categories && page.categories.length > 0) {
+    page.categories.forEach(function(cat) { cats.push(cat.name); });
+  }
+  var matchCat = (outdated.categories || []).some(function(c) {
+    return cats.indexOf(c) >= 0;
+  });
+  var limitMs = (outdated.days || 730) * 86400000;
+  var isOld = matchCat && (Date.now() - new Date(page.date).getTime() > limitMs);
+  if (isOld) {
+    var msg = (outdated.message || '本文已过时，请注意甄别。')
+      .replace('{{date}}', date(page.date, 'YYYY 年 M 月'));
+    var noteColor = outdated.color || 'warning';
+%>
+<div class="tag-plugin note colorful" color="<%- noteColor %>">
+  <div class="body"><p><%- msg %></p></div>
+</div>
+<%
+  }
+}
+%>
 <%- partial('_partial/main/article/post_tags', {post: post}) %>
 <%- post.content %>
 <% if (theme.plugins.tianli_gpt.enable && ['all', 'post'].includes(theme.plugins.tianli_gpt.field)) { %>
