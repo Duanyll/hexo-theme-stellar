@@ -52,7 +52,7 @@ h1.article-title
     &:hover
       a.headerlink:before
         opacity: 1
-  blockquote, .tag-plugin
+  blockquote, .callout, .fold
     h2,h3,h4,h5,h6
       margin-top: 0.25em
       margin-bottom: 0.25em
@@ -74,7 +74,7 @@ h1.article-title
         font-size: inherit
         padding: 0
         background: none
-  p,blockquote,.tag-plugin,ul,ol,.highlight,table
+  p,blockquote,.tag-plugin,ul,ol,table
     *
       --gap-p: var(--gap-p-compact)
   p,ul,ol
@@ -136,7 +136,7 @@ h1.article-title
 
 .md-text 
   p:not([class]), li:not([class])
-    a:not([class])
+    a:not([class]), a.uri
       position: relative
       padding: 2px 0
       text-decoration: none
@@ -172,8 +172,3 @@ h1.article-title
   scrollbar-codeblock(convert(hexo-config('style.codeblock.scrollbar')))
   @media print
     overflow-x: clip
-
-.md-text span.tikzjax
-  background: white; // TikZJax cannot adapt to dark mode
-  border-radius: $border-image
-  padding-top: 1rem

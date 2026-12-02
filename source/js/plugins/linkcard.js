@@ -1,48 +1,30 @@
-// 本插件由CardLink定制而成，原项目源码: https://github.com/Lete114/CardLink
+// 给卡片链接填上网站的标题、简介和图标。卡片的结构见 css/_layout/components/card.styl。
+// 最初改自 CardLink: https://github.com/Lete114/CardLink
 
-function renderer(el, obj) {
-  var autofill = [];
-  const autofillStr = el.getAttribute('autofill');
-  if (autofillStr) {
-    autofill = autofillStr.split(',');
+const SITE_INFO_API = 'https://api.duanyll.com/v1/site-info?url=';
+
+function fillLinkCard(card, info) {
+  // 文章里自己写了标题的卡片没有 data-autofill，标题不动
+  if (info.title && (card.dataset.autofill || '').split(',').includes('title')) {
+    card.querySelector('.card-title').textContent = info.title;
+    card.title = info.title;
   }
-  if (obj.title && obj.title.length > 0 && autofill.includes('title')) {
-    el.querySelector('.title').innerHTML = obj.title;
-    el.title = obj.title;
+  if (info.desc) {
+    card.querySelector('.card-desc').textContent = info.desc;
   }
-  if (obj.icon && obj.icon.length > 0 && autofill.includes('icon')) {
-    el.querySelector('.img').style = 'background-image: url("' + obj.icon + '");';
-    el.querySelector('.img').setAttribute('data-bg', obj.icon);
-  }
-  let desc = el.querySelector('.desc');
-  if (desc && obj.desc && obj.desc.length > 0 && autofill.includes('desc')) {
-    desc.innerHTML = obj.desc;
+  if (info.icon) {
+    card.querySelector('.card-icon').style.backgroundImage = 'url("' + info.icon + '")';
   }
 }
 
-/**
- * Create card links
- * @param {NodeList} nodes A collection of nodes or a collection of arrays,
- * if it is an array then the array must always contain node element
- */
-function setCardLink(nodes) {
-  // If the `nodes` do not contain a `forEach` method, then the default `a[cardlink]` is used
-  nodes = 'forEach' in (nodes || {}) ? nodes : document.querySelectorAll('a[cardlink]')
-  nodes.forEach((el) => {
-    // If it is not a tag element then it is not processed
-    if (el.nodeType !== 1) return
-    el.removeAttribute('cardlink');
-    const link = el.href;
-    const api = 'https://api.duanyll.com/v1/site-info?url=';
-    fetch(api + link).then(function(response) {
-      if (response.ok) {
+function setCardLink(cards) {
+  cards.forEach((card) => {
+    fetch(SITE_INFO_API + encodeURIComponent(card.href))
+      .then((response) => {
+        if (!response.ok) throw new Error('site-info ' + response.status);
         return response.json();
-      }
-      throw new Error('Network response was not ok.');
-    }).then(function(data) {
-      renderer(el, data);
-    }).catch(function(error) {
-      console.error(error);
-    });
-  })
+      })
+      .then((info) => fillLinkCard(card, info))
+      .catch((error) => console.error(error));
+  });
 }

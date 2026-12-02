@@ -1,0 +1,171 @@
+// 行内代码
+code
+  -webkit-font-smoothing: auto
+  -moz-osx-font-smoothing: auto
+  font-family: $ff-code
+
+p>code:not([class]),li>code:not([class]),summary>code,.callout-title>code
+  font-size: $fs-code
+  background: var(--block)
+  padding: .2em
+  border-radius: 4px
+  color: var(--text-code)
+
+// 代码块。结构是 pandoc 输出的：
+//
+//   div.sourceCode[data-lang]
+//     pre.sourceCode.语言
+//       code.sourceCode.语言
+//         span#cb1-1            一行
+//           a[href="#cb1-1"]    行首的空锚点，行号画在这里
+//           span.kw / .st ...   着色的词
+//
+// 没写语言或者 pandoc 不认识的语言也是这个结构，只是没有着色。
+.md-text div.sourceCode
+  position: relative
+  margin: var(--gap-p) 0
+  border-radius: $border-block
+  background: var(--block)
+  overflow: hidden
+  box-sizing: border-box
+  @media screen and (min-width: $device-mobile)
+    min-width: 180px
+  // 右上角的语言标签，鼠标移上来时让位给复制按钮
+  &[data-lang]:before
+    content: attr(data-lang)
+    position: absolute
+    top: 0
+    right: 0
+    padding: 4px 0.5rem
+    font-family: $ff-codeblock
+    font-size: $fs-codeblock
+    font-weight: 700
+    line-height: 1.5
+    opacity: .25
+    pointer-events: none
+    trans1 opacity
+  &:hover:before
+    opacity: 0
+  // 几个名字和写法不一样的语言
+  &[data-lang="cpp"]:before
+    content: "C++"
+  &[data-lang="c"]:before
+    content: "C"
+  &[data-lang="cs"]:before, &[data-lang="csharp"]:before
+    content: "C#"
+  >pre
+    margin: 0
+    padding: 1.5em 0
+    overflow: auto
+    line-height: 1.5
+    scrollbar-codeblock(convert(hexo-config('style.codeblock.scrollbar')))
+  code
+    display: block
+    width: max-content
+    min-width: 100%
+    box-sizing: border-box
+    padding-right: 1rem
+    color: var(--text-p1)
+    counter-reset: line
+    >span
+      counter-increment: line
+      // 行号
+      >a:first-child
+        display: inline-block
+        min-width: 1.5em
+        padding: 0 .75em 0 1em
+        text-align: right
+        color: var(--text-p4)
+        pointer-events: none
+        disable-select()
+        &:before
+          content: counter(line)
+    // 行数多的时候行号栏加宽，保证每一行对齐
+    &:has(>span:nth-child(100)) >span >a:first-child
+      min-width: 2em
+    &:has(>span:nth-child(1000)) >span >a:first-child
+      min-width: 2.6em
+
+// 复制按钮，由 js/plugins/copycode.js 插入
+.md-text div.sourceCode .copy-btn
+  position: absolute
+  top: 0
+  right: 0
+  margin-right: 0.5rem
+  padding: 4px 0.5rem
+  font-family: $ff-codeblock
+  font-size: $fs-codeblock
+  font-weight: 700
+  line-height: 1.5
+  color: var(--text-p2)
+  background: var(--block-hover)
+  border-bottom-left-radius: $border-bar
+  border-bottom-right-radius: $border-bar
+  opacity: 0
+  trans1 opacity
+  &:hover
+    opacity: 1 !important
+  &.success
+    color: $c-green
+  &.warning
+    color: $c-orange
+.md-text div.sourceCode:hover .copy-btn,
+.md-text div.sourceCode .copy-btn:focus-visible
+  opacity: .75
+
+// 着色。类名是 pandoc 的词法类别（kw 关键字、st 字符串……），完整列表见
+// https://pandoc.org/MANUAL.html#syntax-highlighting
+$hl-keyword = #8959a8
+$hl-amber = #FD8607
+$hl-red = #EE2B29
+$hl-green = darken($color-md-green, 10%)
+code.sourceCode
+  // 关键字、流程控制、import
+  .kw, .cf, .im
+    color: $hl-keyword
+  // 类型、内置函数
+  .dt, .bu, .ex
+    color: $color-md-blue
+  // 预处理指令
+  .pp
+    color: $hl-keyword
+  // 数字、常量、变量
+  .dv, .bn, .fl, .cn, .va
+    color: $hl-amber
+  // 字符串
+  .st, .ch, .vs, .ss, .sc
+    color: $hl-green
+  // 函数名、属性
+  .fu, .at
+    color: $color-md-indigo
+  // 注释
+  .co, .do, .an, .cv, .in
+    color: var(--text-p4)
+    font-style: italic
+  // 警告和错误
+  .al, .er, .wa
+    color: $hl-red
+
+// C / C++ 里 #include 后面的头文件名
+code.sourceCode.c, code.sourceCode.cpp
+  .im
+    color: $hl-green
+
+// diff：加的行绿色，删的行红色
+code.sourceCode.diff
+  .va
+    color: $hl-green
+  .st
+    color: $hl-red
+
+// 文章里手写的 <pre>
+pre:not([class]):has(>code)
+  display: block
+  margin: var(--gap-p) 0
+  padding: 1rem
+  overflow: auto
+  border-radius: $border-block
+  background: var(--block)
+  line-height: 1.5
+  code
+    padding: 0

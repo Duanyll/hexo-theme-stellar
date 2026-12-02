@@ -1,0 +1,75 @@
+// 提示框，来自 pandoc/filters/callout.lua：
+//
+//   div.callout.note|tip|warning|danger
+//     div.callout-title     可选
+//     正文
+//
+// 颜色变量在 colors.styl，这里只管形状和图标。
+
+// 图标画成遮罩，颜色跟着 --theme 走
+$icon-note = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.75a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM10.5 11h2.5v6h1v1.5h-4V17h1v-4.5h-.5V11z'/%3E%3C/svg%3E"
+$icon-tip = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1z'/%3E%3C/svg%3E"
+$icon-warning = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2.5c.7 0 1.35.37 1.7 1l8.55 15a1.95 1.95 0 0 1-1.7 2.9H3.45a1.95 1.95 0 0 1-1.7-2.9l8.55-15c.35-.63 1-1 1.7-1zM11 9v5.5h2V9h-2zm1 7.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z'/%3E%3C/svg%3E"
+$icon-danger = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M8.27 2h7.46L22 8.27v7.46L15.73 22H8.27L2 15.73V8.27L8.27 2zM11 7v6.5h2V7h-2zm1 8.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z'/%3E%3C/svg%3E"
+
+callout-icon($icon)
+  &:before
+    -webkit-mask-image: url($icon)
+    mask-image: url($icon)
+
+.md-text .callout
+  position: relative
+  margin: var(--gap-p) 0
+  padding: 0.25rem 1rem 0.25rem 2.75rem
+  border-radius: $border-block
+  background: var(--theme-block)
+  border: 1px solid var(--theme-border)
+  color: var(--text-p1)
+  &:before
+    content: ''
+    position: absolute
+    left: 1rem
+    top: 0.9rem
+    width: 1.125rem
+    height: 1.125rem
+    background: var(--theme)
+    -webkit-mask: center / contain no-repeat
+    mask: center / contain no-repeat
+  &.note
+    callout-icon($icon-note)
+  &.tip
+    callout-icon($icon-tip)
+  &.warning
+    callout-icon($icon-warning)
+  &.danger
+    callout-icon($icon-danger)
+  >.callout-title
+    margin: var(--gap-p-compact) 0
+    font-size: $fs-15
+    font-weight: 500
+    line-height: 1.5
+    color: var(--text-p0)
+  p, li
+    font-size: $fs-14
+    line-height: 1.5
+  code
+    background: none
+  // 里面的块紧凑一些
+  *
+    --gap-p: var(--gap-p-compact)
+
+// 套在提示框和折叠里的引用、表格、代码块，换成同色系的底色
+.md-text .callout, .md-text .fold
+  blockquote
+    border-top-left-radius: 0
+    border-bottom-left-radius: 0
+    background: none
+    padding-top: 0
+    padding-bottom: 0
+  table:not([class])
+    th
+      background: var(--theme-codeblock)
+    td,th
+      border-color: var(--theme-border)
+  div.sourceCode
+    background: var(--theme-codeblock)

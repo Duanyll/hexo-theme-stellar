@@ -1,0 +1,66 @@
+// 卡片链接，来自 pandoc/filters/card.lua：
+//
+//   a.link-card
+//     span.card-site
+//       span.card-icon    网站图标，js/plugins/linkcard.js 取回后设成背景图
+//       span.card-url
+//     span.card-title
+//     span.card-desc      简介，取回之前是空的
+
+.md-text a.link-card
+  display: flex
+  flex-direction: column
+  box-sizing: border-box
+  width: 460px
+  max-width: 100%
+  margin: 1em auto
+  padding: 1rem
+  background: var(--card)
+  border-radius: $border-bar
+  box-shadow: $boxshadow-card
+  line-height: 1.2
+  trans2: box-shadow transform
+  &:hover
+    box-shadow: $boxshadow-card-float
+    transform: translateY(-1px)
+  span
+    display: block
+  .card-site
+    display: flex
+    align-items: center
+    margin-bottom: 0.75rem
+    overflow: hidden
+  .card-icon
+    flex-shrink: 0
+    width: 16px
+    height: 16px
+    margin-right: 8px
+    border-radius: 4px
+    background: url(hexo-config('default.link')) left center / contain no-repeat
+  .card-url
+    font-size: $fs-12
+    font-weight: 500
+    line-height: 1.5
+    color: var(--text-p3)
+    opacity: .75
+    txt-ellipsis()
+  .card-title
+    font-size: 1rem
+    font-weight: 500
+    color: var(--text-p1)
+    display: -webkit-box
+    -webkit-box-orient: vertical
+    -webkit-line-clamp: 2
+    overflow: hidden
+  .card-desc
+    margin-top: 0.5rem
+    font-size: $fs-12
+    font-weight: 500
+    color: var(--text-p3)
+    text-align: justify
+    display: -webkit-box
+    -webkit-box-orient: vertical
+    -webkit-line-clamp: 3
+    overflow: hidden
+    &:empty
+      display: none

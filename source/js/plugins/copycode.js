@@ -1,45 +1,32 @@
-const codeElementArr = document.querySelectorAll('.code')
-codeElementArr.forEach(code => {
-  // copy btn 
-  const codeCopyBtn = document.createElement('div')
-  codeCopyBtn.classList.add('copy-btn')
-  codeCopyBtn.innerText = stellar.plugins.copycode.default_text
+// 给每个代码块加一个复制按钮。代码块的结构见 css/_common/code.styl。
+document.querySelectorAll('.md-text div.sourceCode').forEach(block => {
+  const config = stellar.plugins.copycode
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'copy-btn'
+  button.innerText = config.default_text
+  block.appendChild(button)
 
-  code.appendChild(codeCopyBtn)
+  // 显示一会儿结果，再变回原样
+  let timer = null
+  const flash = (text, state) => {
+    button.innerText = text
+    button.classList.add(state)
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      button.innerText = config.default_text
+      button.classList.remove(state)
+    }, 3000)
+  }
 
-  codeCopyBtn.addEventListener('click', async () => {
-    const currentCodeElement = code.children[0]?.innerText
-    await copyCode(currentCodeElement)
-
-    codeCopyBtn.innerText = stellar.plugins.copycode.success_text
-    codeCopyBtn.classList.add('success')
-
-    setTimeout(() => {
-      codeCopyBtn.innerText = stellar.plugins.copycode.default_text
-      codeCopyBtn.classList.remove('success')
-    },3000)
+  button.addEventListener('click', async () => {
+    // 行号是 CSS 画的，不在文本里
+    const code = block.querySelector('pre').innerText
+    try {
+      await navigator.clipboard.writeText(code)
+      flash(config.success_text, 'success')
+    } catch (error) {
+      flash('复制失败', 'warning')
+    }
   })
 })
-
-async function copyCode(currentCode) {
-  if (navigator.clipboard) {
-    try {
-      await navigator.clipboard.writeText(currentCode)
-    } catch (error) {
-      // 未获得用户许可
-      codeCopyBtn.innerText = '未获得用户许可'
-      codeCopyBtn.classList.add('warning')
-      setTimeout(() => {
-        codeCopyBtn.innerText = stellar.plugins.copycode.default_text
-        codeCopyBtn.classList.remove('warning')
-      },3000)
-    }
-  } else {
-    codeCopyBtn.innerText = '当前浏览器不支持此api'
-    codeCopyBtn.classList.add('warning')
-    setTimeout(() => {
-      codeCopyBtn.innerText = stellar.plugins.copycode.default_text
-      codeCopyBtn.classList.remove('warning')
-    },3000)
-  }
-}

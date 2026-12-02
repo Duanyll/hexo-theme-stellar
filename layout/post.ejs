@@ -22,9 +22,6 @@ if (theme.plugins.heti && theme.plugins.heti.enable) {
 <% if (page.mathjax == true){ %>
     <%- partial('mathjax') %>
 <% } %>
-<% if (page.mermaid == true){ %>
-  <%- partial('mermaid') %>
-<% } %>
 <%- partial('_partial/main/navbar/breadcrumb') %>
 <article class='md-text content<%- heti %> <%- post.layout %><%- post.indent ? ' indent' : '' %><%- scrollreveal() %>'>
 <%- layoutTitle() %>
@@ -43,11 +40,8 @@ if (outdated && outdated.enable) {
   if (isOld) {
     var msg = (outdated.message || '本文已过时，请注意甄别。')
       .replace('{{date}}', date(page.date, 'YYYY 年 M 月'));
-    var noteColor = outdated.color || 'warning';
 %>
-<div class="tag-plugin note colorful" color="<%- noteColor %>">
-  <div class="body"><p><%- msg %></p></div>
-</div>
+<div class="callout warning"><p><%- msg %></p></div>
 <%
   }
 }

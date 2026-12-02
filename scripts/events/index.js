@@ -6,7 +6,6 @@ hexo.on('generateBefore', () => {
   // Merge config.
   require('./lib/config')(hexo);
   require('./lib/doc_tree')(hexo);
-  require('./lib/utils')(hexo);
 });
 
 hexo.on('ready', () => {

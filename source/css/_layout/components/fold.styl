@@ -1,0 +1,52 @@
+// 折叠，来自 pandoc/filters/callout.lua：
+//
+//   details.fold[.note|tip|warning|danger][open]
+//     summary          标题
+//     div.fold-body    正文
+//
+// 颜色变量在 colors.styl。
+
+.md-text details.fold
+  display: block
+  margin: var(--gap-p) 0
+  border-radius: $border-block
+  background: var(--theme-block)
+  border: 1px solid var(--theme-border)
+  >summary
+    position: relative
+    padding: 1rem 2.5rem 1rem 1rem
+    cursor: pointer
+    color: var(--text-p2)
+    font-size: $fs-14
+    font-weight: 500
+    line-height: 1.2
+    outline: none
+    list-style: none
+    &::-webkit-details-marker
+      display: none
+    &:hover
+      color: var(--text-p0)
+    // 右边的加减号
+    &:after
+      content: '+'
+      position: absolute
+      top: 50%
+      right: 1rem
+      transform: translateY(-50%)
+      line-height: 1
+      text-align: center
+  &[open] >summary
+    color: var(--text-p1)
+    font-weight: 700
+    &:after
+      content: '-'
+  >.fold-body
+    padding: 0 1rem 1rem
+    color: var(--text-p1)
+    >:first-child
+      margin-top: 0
+    >:last-child
+      margin-bottom: 0
+    // 里面的块紧凑一些
+    *
+      --gap-p: var(--gap-p-compact)

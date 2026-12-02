@@ -1,0 +1,67 @@
+// 图片。pandoc 原生的两种结构：
+//
+//   figure > img + figcaption     ![图注](url)
+//   p > img                       ![](url)
+//
+// 以及 pandoc/filters/gallery.lua 的多图并排：
+//
+//   div.gallery > img ...
+
+.md-text figure
+  margin: 1rem 0
+  text-align: center
+  figcaption
+    padding: 0.5rem 0
+    font-size: $fs-12
+    line-height: 1.5
+    color: var(--text-p2)
+    p
+      margin: 0
+      font-size: inherit
+
+// 横向排开，总宽度超出时左右滑动
+.md-text .gallery
+  display: flex
+  gap: 8px
+  margin: var(--gap-p) 0
+  overflow-x: auto
+  justify-content: safe center
+  scroll-snap-type: x proximity
+  scrollbar-codeblock(convert(hexo-config('style.codeblock.scrollbar')))
+  img
+    flex: none
+    width: auto
+    max-width: none
+    height: 320px
+    max-height: 60vw
+    margin: 0
+    scroll-snap-align: center
+
+// TikZ 图，来自 pandoc/filters/tikz.lua：figure.tikz > svg
+.md-text figure.tikz
+  overflow-x: auto
+  user-select: none
+  svg
+    max-width: 100%
+    height: auto
+    overflow: visible
+  // 中文标签用页面字体，见 pandoc/tikz2svg.js
+  text.cjk
+    font-family: $ff-body
+
+// 图是按白底黑字画的。深色模式下整体反相，再把色相转回来：
+// 黑线变白线，浅色的填充变成同色系的深色，红蓝这些颜色大致不变。
+tikz-darkmode()
+  .md-text figure.tikz svg
+    filter: invert(1) hue-rotate(180deg)
+
+if hexo-config('style.darkmode') == 'auto'
+  @media (prefers-color-scheme: dark)
+    tikz-darkmode()
+
+if hexo-config('style.darkmode') == 'always'
+  tikz-darkmode()
+
+if hexo-config('style.darkmode') == 'switch'
+  .global-darkmode
+    tikz-darkmode()
