@@ -63,7 +63,8 @@
     loadScript: (src, opt) => new Promise((resolve, reject) => {
       var script = document.createElement('script');
       if (src.startsWith('/')){
-        src = stellar.config.root + src.substring(1);
+        // 主题自己的脚本带上版本号，见 scripts/helpers/asset_version.js
+        src = stellar.config.root + src.substring(1) + '?v=' + stellar.assetVersion;
       }
       script.src = src;
       if (opt) {
@@ -94,6 +95,7 @@
     }
   };
   stellar.version = '<%- theme.stellar.version %>';
+  stellar.assetVersion = '<%- asset_version() %>';
   stellar.github = 'https://github.com/xaoxuu/hexo-theme-stellar/tree/<%- theme.stellar.version %>';
   stellar.config = {
     date_suffix: {
@@ -149,7 +151,7 @@
 <% if (theme.stellar.cdn_js) { %>
   <%- js({src: theme.stellar.cdn_js, async: true}) %>
 <% } else { %>
-  <%- js({src: '/js/main.js', async: true}) %>
+  <script src="<%- url_for('/js/main.js') %>?v=<%- asset_version() %>" async></script>
 <% } %>
 
 <!-- optional -->

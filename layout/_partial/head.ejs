@@ -114,7 +114,7 @@ function generate_redirection() {
   <% if (theme.stellar.cdn_css) { %>
     <%- css(theme.stellar.cdn_css) %>
   <% } else { %>
-    <%- css('/css/main.css') %>
+    <link rel="stylesheet" href="<%- url_for('/css/main.css') %>?v=<%- asset_version() %>">
   <% } %>
 
   <% if (config.favicon) { %>
