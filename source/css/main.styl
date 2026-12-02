@@ -11,7 +11,10 @@
 // 通用组件
 @import '_common/*'
 // 布局
-@import '_layout/*'
+// 目录名不能叫 _layout：Hexo 会把路径里带 "layout/" 的文件都注册成页面模板，
+// 里面的 index.styl、layout.styl 就会和 layout/index.ejs、layout/layout.ejs 抢同一个名字，
+// 谁先读完谁生效，偶尔会让首页渲染失败
+@import '_layouts/*'
 
 // 可选插件
 @import '_plugins/index'

@@ -1,4 +1,4 @@
-// 给卡片链接填上网站的标题、简介和图标。卡片的结构见 css/_layout/components/card.styl。
+// 给卡片链接填上网站的标题、简介和图标。卡片的结构见 css/_layouts/components/card.styl。
 // 最初改自 CardLink: https://github.com/Lete114/CardLink
 
 const SITE_INFO_API = 'https://api.duanyll.com/v1/site-info?url=';
