@@ -115,48 +115,80 @@ p>code:not([class]),li>code:not([class]),summary>code,.callout-title>code
 
 // 着色。类名是 pandoc 的词法类别（kw 关键字、st 字符串……），完整列表见
 // https://pandoc.org/MANUAL.html#syntax-highlighting
-$hl-keyword = #8959a8
-$hl-amber = #FD8607
-$hl-red = #EE2B29
-$hl-green = darken($color-md-green, 10%)
+//
+// 配色是 GitHub 的 github-light / github-dark：颜色取 Primer 现在的 prettylights，
+// 哪类词用哪个颜色照 KDE syntax-highlighting 的 github-light.theme / github-dark.theme，
+// pandoc 的词法类别就来自 KDE，两边一一对应。KDE 那份用的是 GitHub 旧版的颜色，
+// 深色下注释太暗，所以只借它的对应关系。
+// 换一套配色只要改下面两组变量。
+:root
+  --hl-keyword: #cf222e
+  --hl-constant: #0550ae
+  --hl-function: #8250df
+  --hl-variable: #953800
+  --hl-string: #0a3069
+  --hl-comment: #6e7781
+  --hl-inserted: #116329
+  --hl-deleted: #82071e
+
+hl-darkmode()
+  --hl-keyword: #ff7b72
+  --hl-constant: #79c0ff
+  --hl-function: #d2a8ff
+  --hl-variable: #ffa657
+  --hl-string: #a5d6ff
+  --hl-comment: #8b949e
+  --hl-inserted: #7ee787
+  --hl-deleted: #ffa198
+
+if hexo-config('style.darkmode') == 'auto'
+  @media (prefers-color-scheme: dark)
+    :root
+      hl-darkmode()
+
+if hexo-config('style.darkmode') == 'always'
+  :root
+    hl-darkmode()
+
+if hexo-config('style.darkmode') == 'switch'
+  .global-darkmode
+    hl-darkmode()
+
 code.sourceCode
-  // 关键字、流程控制、import
-  .kw, .cf, .im
-    color: $hl-keyword
-  // 类型、内置函数
-  .dt, .bu, .ex
-    color: $color-md-blue
-  // 预处理指令
-  .pp
-    color: $hl-keyword
-  // 数字、常量、变量
-  .dv, .bn, .fl, .cn, .va
-    color: $hl-amber
+  // 关键字、流程控制、import、预处理指令、类型、内置函数、属性
+  .kw, .cf, .im, .pp, .dt, .bu, .ex, .at
+    color: var(--hl-keyword)
+  // 数字、常量、字符串里的转义
+  .dv, .bn, .fl, .cn, .sc
+    color: var(--hl-constant)
   // 字符串
-  .st, .ch, .vs, .ss, .sc
-    color: $hl-green
-  // 函数名、属性
-  .fu, .at
-    color: $color-md-indigo
+  .st, .ch, .vs, .ss
+    color: var(--hl-string)
+  // 函数名，还有语法文件里归到“其他”的词
+  .fu, .ot
+    color: var(--hl-function)
+  // 变量
+  .va
+    color: var(--hl-variable)
   // 注释
   .co, .do, .an, .cv, .in
-    color: var(--text-p4)
+    color: var(--hl-comment)
     font-style: italic
   // 警告和错误
   .al, .er, .wa
-    color: $hl-red
+    color: var(--hl-deleted)
 
 // C / C++ 里 #include 后面的头文件名
 code.sourceCode.c, code.sourceCode.cpp
   .im
-    color: $hl-green
+    color: var(--hl-string)
 
 // diff：加的行绿色，删的行红色
 code.sourceCode.diff
   .va
-    color: $hl-green
+    color: var(--hl-inserted)
   .st
-    color: $hl-red
+    color: var(--hl-deleted)
 
 // 文章里手写的 <pre>
 pre:not([class]):has(>code)
