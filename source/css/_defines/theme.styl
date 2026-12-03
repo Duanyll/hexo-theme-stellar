@@ -50,6 +50,8 @@ set_darkmode()
   --block-border: hsl($color-block-h, $color-block-s, 24)
   --block-hover: hsl($color-block-h, $color-block-s, 20)
   set_text_light()
+  // 没自定义样式的滚动条（页面本身的、Firefox 里的）和表单控件跟着变深色
+  color-scheme: dark
   @media screen and (max-width: $device-mobile-max)
     --site-bg: black
 
