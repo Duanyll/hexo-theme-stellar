@@ -1,0 +1,156 @@
+// 宽版式：让文章里的一块内容突破正文的宽度。
+// 类名沿用 distill（l-page、l-screen……），由站点仓库的 pandoc/filters/layout.lua 挂在文章的顶层块上。
+//
+// 页面从左到右是 侧栏 | 正文栏 | 右侧空白（layout.styl 和 main.styl）。侧栏吸附在视口上，不跟着正文滚动，
+// 所以宽内容只往右伸进右侧空白。只有 l-screen 横跨整个视口：它压在侧栏上面，
+// 经过侧栏时被碰到的那几块侧栏会淡出（main.js 的 init.wide）。
+
+:root
+  --text-pad: 1rem // .md-text 的内边距
+
+  // 正文栏 .l_main 左右两边到视口边缘的距离，按 layout.styl / main.styl 的排法算出来。
+  // 那边的宽度或边距改了，这里要跟着改。
+  --bleed-left: 0px
+  --bleed-right: 0px
+  @media screen and (min-width: $device-mobile-max + 1)
+    // [gap][侧栏][正文栏][gap] 整体居中；窗口窄到正文栏被压缩时，右边只剩一个 gap
+    --bleed-right: unquote('max(var(--gap-l), (100vw - var(--width-left) - var(--width-main)) / 2)')
+    --bleed-left: unquote('calc(var(--bleed-right) + var(--width-left))')
+  @media screen and (min-width: 1400px)
+    // 正文栏左边多 2 gap，右边多 2 gap 加半个侧栏宽，整体仍然居中
+    --bleed-right: unquote('calc((100vw - var(--width-main)) / 2 - var(--width-left) / 4)')
+    --bleed-left: unquote('calc((100vw - var(--width-main)) / 2 + var(--width-left) / 4)')
+
+  // outset：比原本的边界再往外一点
+  --outset: var(--text-pad)
+  @media screen and (min-width: 1400px)
+    --outset: 2rem
+
+  // l-page 从正文右边缘往右伸多远：离视口右边留出 outset + 1rem，
+  // 最多 296px（正文 688 + 296 = 984，distill 的 l-page 宽度）
+  --page-right: unquote('clamp(0px, var(--bleed-right) - var(--outset), 296px)')
+
+// 每个版式类只决定往左、往右各伸多远
+.md-text.content
+  >.l-body-outset
+    --wide-left: var(--outset)
+    --wide-right: var(--outset)
+  >.l-page
+    --wide-left: 0px
+    --wide-right: var(--page-right)
+  >.l-page-outset
+    --wide-left: var(--outset)
+    --wide-right: unquote('calc(var(--page-right) + var(--outset))')
+  >.l-screen, >.l-screen-inset
+    --wide-left: unquote('calc(var(--bleed-left) + var(--text-pad))')
+    --wide-right: unquote('calc(var(--bleed-right) + var(--text-pad))')
+  // 手机上没有两侧空白，宽版式一律顶到屏幕两边
+  @media screen and (max-width: $device-mobile-max)
+    >.l-page, >.l-page-outset
+      --wide-left: var(--text-pad)
+      --wide-right: var(--text-pad)
+
+  >.l-body-outset, >.l-page, >.l-page-outset, >.l-screen, >.l-screen-inset
+    clear: both // 不和旁注并排
+    margin-left: unquote('calc(-1 * var(--wide-left))')
+    margin-right: unquote('calc(-1 * var(--wide-right))')
+    @media print
+      margin-left: 0
+      margin-right: 0
+
+  // 宽图的图注回到正文栏里，左对齐：图往两边伸出去多少，图注就缩回来多少
+  >figure.l-page, >figure.l-page-outset, >figure.l-screen, >figure.l-screen-inset
+    >figcaption
+      margin-left: var(--wide-left)
+      margin-right: var(--wide-right)
+      text-align: left
+      @media print
+        margin-left: 0
+        margin-right: 0
+
+  // 通栏：一条横跨视口的色带
+  >.l-screen, >.l-screen-inset
+    margin-top: 2rem
+    margin-bottom: 2rem
+    padding-top: 1.5rem
+    padding-bottom: 1rem
+    background: var(--block)
+    border-top: 1px solid var(--block-border)
+    border-bottom: 1px solid var(--block-border)
+    >:first-child
+      margin-top: 0
+    >:last-child
+      margin-bottom: 0
+    // 压在侧栏（z-index 8）上面。手机上侧栏是抽屉，要盖住正文，不能加
+    @media screen and (min-width: $device-mobile-max + 1)
+      position: relative
+      z-index: 9
+  // 直接放在通栏里的图撑满视口。gallery 里的图不算，它们按 gallery 的高度排成一行
+  >.l-screen:not(.gallery)
+    >img, >p>img
+      width: 100%
+      border-radius: 0
+  >.l-screen-inset
+    --inset: unquote('calc(var(--outset) + 1rem)')
+    padding-left: var(--inset)
+    padding-right: var(--inset)
+  // 留了边的，图注少缩回来一个边距
+  >figure.l-screen-inset>figcaption
+    margin-left: unquote('calc(var(--wide-left) - var(--inset))')
+    margin-right: unquote('calc(var(--wide-right) - var(--inset))')
+
+  // 旁注：窗口够宽时浮动到右侧空白里，否则留在正文里，左边画一条线
+  >.l-gutter
+    padding-left: 1rem
+    border-left: 2px solid var(--block-border)
+    font-size: $fs-13
+    line-height: 1.5
+    color: var(--text-p2)
+    p, li
+      font-size: inherit
+      line-height: inherit
+      text-align: left
+    figcaption
+      text-align: left
+    >:first-child
+      margin-top: 0
+    >:last-child
+      margin-bottom: 0
+    @media screen and (min-width: 1400px)
+      float: right
+      clear: right
+      width: unquote('calc(var(--page-right) - 1.5rem)')
+      margin: 0.25rem unquote('calc(-1 * var(--page-right))') 1rem 0
+      padding-left: 0
+      border-left: none
+
+// 通栏内容滚动经过时，被碰到的侧栏块让开（.yield 由 main.js 的 init.wide 加上）
+.l_left
+  >*, >.widgets>*
+    transition: opacity 0.2s ease-out, visibility 0.2s
+  .yield
+    opacity: 0
+    visibility: hidden
+
+// 分栏，pandoc 原生的写法：
+//
+//   :::: columns
+//   ::: column
+//   左
+//   :::
+//   ::: column
+//   右
+//   :::
+//   ::::
+.md-text .columns
+  display: flex
+  gap: 1rem
+  >.column
+    flex: 1 1 0
+    min-width: 0
+    >:first-child
+      margin-top: 0
+    >:last-child
+      margin-bottom: 0
+  @media screen and (max-width: $device-mobile-max)
+    flex-direction: column

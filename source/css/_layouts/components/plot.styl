@@ -1,0 +1,30 @@
+// plotly 图表，来自站点仓库的 pandoc/filters/plot.lua：
+//
+//   div.plot[data-src]              没有图注
+//   figure > div.plot + figcaption  有图注
+//
+// js/plugins/plot.js 在图快滚动到视口时把它画出来。高度在这里定死（notebook 里可以用 height 改），
+// 所以图画出来前后页面不会跳。
+
+.md-text .plot
+  height: 420px
+  margin: var(--gap-p) 0
+  // 画出来之前的占位
+  &:not(.js-plotly-plot)
+    border-radius: $border-block
+    background: var(--block)
+  &.failed
+    display: flex
+    align-items: center
+    justify-content: center
+    font-size: $fs-13
+    color: var(--text-p3)
+  @media print
+    break-inside: avoid
+
+.md-text figure
+  >.plot
+    margin: 0
+  // 套在别的 figure 里的图（::: figure 包住 TikZ）
+  >figure
+    margin: 0

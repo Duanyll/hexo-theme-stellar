@@ -26,7 +26,9 @@ h1.article-title
 .md-text.content
   position: relative
   padding-bottom: 2rem
-  overflow: hidden
+  // 不裁剪：宽版式（components/wide.styl）要伸到正文外面。flow-root 让浮动的旁注留在文章里，
+  // 意外超宽的内容由 .l_body 的 overflow-x: clip 挡在视口边上
+  display: flow-root
   &.indent
     >p:not([class])
       text-indent: 'calc(%s * 2)' % $fs-p

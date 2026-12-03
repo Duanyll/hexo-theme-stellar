@@ -145,6 +145,9 @@
   if ('<%- theme.plugins.copycode.enable %>' == 'true') {
     stellar.plugins.copycode = Object.assign(<%- JSON.stringify(theme.plugins.copycode) %>);
   }
+  if ('<%- theme.plugins.plot.enable %>' == 'true') {
+    stellar.plugins.plot = Object.assign(<%- JSON.stringify(theme.plugins.plot) %>);
+  }
 </script>
 
 <!-- required -->

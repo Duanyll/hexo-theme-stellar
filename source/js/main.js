@@ -148,6 +148,48 @@ const init = {
       });
     })
   },
+  // 通栏内容（.l-screen，见 css/_layouts/components/wide.styl）滚动经过侧栏时，
+  // 让被碰到的那几块侧栏淡出，过去之后再回来。
+  wide: () => {
+    const side = document.querySelector('.l_left');
+    const bands = document.querySelectorAll('article.md-text > .l-screen, article.md-text > .l-screen-inset');
+    if (!side || bands.length == 0) return;
+    const blocks = side.querySelectorAll(':scope > :not(.widgets), :scope > .widgets > *');
+    const widgets = side.querySelector('.widgets');
+    const margin = 16; // 还差这么多像素碰到就开始让
+    const mobile = window.matchMedia('(max-width: 667px)');
+
+    const update = () => {
+      const sideRect = side.getBoundingClientRect();
+      const clip = widgets ? widgets.getBoundingClientRect() : sideRect;
+      // 视口里和侧栏在水平方向上有重叠的通栏内容。手机上侧栏是抽屉，不处理
+      const rects = mobile.matches ? [] : [...bands]
+        .map(el => el.getBoundingClientRect())
+        .filter(r => r.bottom > 0 && r.top < window.innerHeight && r.left < sideRect.right && r.right > sideRect.left);
+      for (const block of blocks) {
+        const r = block.getBoundingClientRect();
+        // 小组件区自己能滚动，滚出去的部分不算
+        const inWidgets = block.parentElement === widgets;
+        const top = inWidgets ? Math.max(r.top, clip.top) : r.top;
+        const bottom = inWidgets ? Math.min(r.bottom, clip.bottom) : r.bottom;
+        const hit = bottom > top && rects.some(band => band.top < bottom + margin && band.bottom > top - margin);
+        block.classList.toggle('yield', hit);
+      }
+    };
+
+    let queued = false;
+    const request = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    update();
+  },
   relativeDate: (selector) => {
     selector.forEach(item => {
       const $this = item
@@ -193,6 +235,7 @@ const init = {
 // init
 init.toc()
 init.sidebar()
+init.wide()
 init.relativeDate(document.querySelectorAll('#post-meta time'))
 init.registerTabsTag()
 
@@ -384,6 +427,11 @@ if (stellar.plugins.heti) {
 
 if (stellar.plugins.copycode) {
   stellar.loadScript(stellar.plugins.copycode.js, { defer: true })
+}
+
+// plotly 图表，页面上有图才加载
+if (stellar.plugins.plot && document.querySelector('.plot[data-src]')) {
+  stellar.loadScript(stellar.plugins.plot.js, { defer: true })
 }
 
 const darkmode = {

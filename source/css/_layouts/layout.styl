@@ -3,6 +3,9 @@
   margin: auto
   padding: 0 var(--gap-l)
   justify-content: center
+  // 通栏内容按 100vw 算宽度，有常驻滚动条时会多出一条滚动条的宽度，裁掉。
+  // 用 clip 而不是 hidden：hidden 会让侧栏的 sticky 失效
+  overflow-x: clip
 
 .l_body .l_left
   z-index: 8

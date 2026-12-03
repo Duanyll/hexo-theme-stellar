@@ -1,0 +1,47 @@
+// notebook 文章里 code cell 留下的东西，来自站点仓库的 pandoc/ipynb2md.js 和 pandoc/filters/notebook.lua：
+//
+//   details.cell-code          折叠的代码，跟在这个 cell 的输出后面
+//     summary > span + span    “显示代码”和“隐藏代码”，按开合状态显示其中一个
+//     div.sourceCode           代码块
+//
+//   div.cell-error             cell 运行出错，或者该有图却没有输出时留下的标记
+
+// 一个很淡的小按钮，靠右贴在图的下面
+.md-text details.cell-code
+  margin: -0.75rem 0 var(--gap-p)
+  >summary
+    display: block // 不要默认的三角
+    width: fit-content
+    margin-left: auto
+    font-size: $fs-12
+    line-height: 1.5
+    color: var(--text-p3)
+    cursor: pointer
+    user-select: none
+    &::-webkit-details-marker
+      display: none
+    &:hover
+      color: var(--text-p1)
+    >span:last-child
+      display: none
+  &[open] >summary
+    >span:first-child
+      display: none
+    >span:last-child
+      display: inline
+  >div.sourceCode
+    margin: 0.25rem 0 0
+  @media print
+    display: none
+
+.md-text .cell-error
+  margin: var(--gap-p) 0
+  padding: 1rem
+  border: 1px dashed $c-red
+  border-radius: $border-block
+  font-size: $fs-13
+  color: var(--text-p2)
+  &:before
+    content: 'notebook 里的这个 cell 有问题：'
+  >div.sourceCode
+    margin: 0.5rem 0 0

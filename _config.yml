@@ -307,7 +307,15 @@ plugins:
     js: /js/plugins/copycode.js
     default_text: 'Copy'
     success_text: 'Copied'
-  
+
+  # plotly 图表（.plot 元素），页面上有图时才加载
+  plot:
+    enable: true
+    js: /js/plugins/plot.js
+    # 版本要和生成图表数据的 plotly（Python 包）自带的 plotly.js 一致：
+    # python -c "from plotly.offline import get_plotlyjs_version as v; print(v())"
+    plotly: https://gcore.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js
+
   # AI 摘要
   # https://github.com/zhheo/Post-Abstract-AI
   tianli_gpt:

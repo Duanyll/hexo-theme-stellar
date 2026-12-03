@@ -38,13 +38,27 @@
     scroll-snap-align: center
 
 // TikZ 图，来自 pandoc/filters/tikz.lua：figure.tikz > svg
+//
+// 图按原大显示，栏宽不够时等比缩小，但不小于原大的 75%：再小字就看不清了。
+// 比这还窄（手机上的大图）就不再缩，改成左右滑动。
+// tikz.lua 在 figure 上写了两个变量：--tikz-width 是图的原始宽度，
+// --tikz-min-scale 是文章里用 %| min-scale 给这张图单独指定的下限。
 .md-text figure.tikz
   overflow-x: auto
   user-select: none
+  // 滚动条一直显示：代码块那种鼠标移上去才出现的，在手机上等于没有
+  &::-webkit-scrollbar
+    height: 4px
+  &::-webkit-scrollbar-thumb
+    background: var(--text-meta)
+    border-radius: $border-bar
   svg
     max-width: 100%
+    min-width: unquote('calc(var(--tikz-width) * var(--tikz-min-scale, 0.75))')
     height: auto
     overflow: visible
+    @media print
+      min-width: 0
   // 中文标签用页面字体，见 pandoc/tikz2svg.js
   text.cjk
     font-family: $ff-body
