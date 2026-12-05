@@ -8,6 +8,7 @@
 // （站点仓库的 python/blogfig，写在图的 layout.template 里）。这里只换掉跟页面有关的东西：
 // 字体、背景透明、文字和网格的颜色跟着页面，深色模式下换一套色板，切换时重画。
 // 图的宽度跟着容器，高度由 CSS 决定（css/_layouts/components/plot.styl）。
+// 随宽度换版式的图（下面的 variantsOf）按容器的宽度挑一种版式，高度用这种版式自己的。
 
 (() => {
   const config = stellar.plugins.plot;
@@ -115,9 +116,38 @@
   const loadPlotly = () => plotly || (plotly = stellar.loadScript(config.plotly));
 
   const figures = new Map(); // 元素 -> 取回来的图
+  const drawn = new Map(); // 元素 -> 画的是第几种版式
+
+  // 随容器宽度换版式的图（站点仓库的 python/blogfig/responsive.py）：layout.meta.blogfig.variants
+  // 从宽到窄列出每种版式适用的最小宽度，第一种就是图本身，其余的带着自己的 layout 和每条 trace 要改的字段。
+  const variantsOf = (figure) => figure.layout?.meta?.blogfig?.variants;
+
+  function variantIndex(figure, width) {
+    const variants = variantsOf(figure);
+    if (!variants) return 0;
+    const index = variants.findIndex((variant) => width >= variant.min);
+    return index < 0 ? variants.length - 1 : index;
+  }
+
+  function pick(figure, index) {
+    const variants = variantsOf(figure);
+    if (!variants) return figure;
+    const layout = { ...figure.layout };
+    delete layout.meta;
+    if (index === 0) return { ...figure, layout };
+    const variant = variants[index];
+    const data = figure.data.map((trace, i) => {
+      const result = { ...trace, ...variant.traces[i] };
+      for (const key of Object.keys(result)) if (result[key] === null) delete result[key];
+      return result;
+    });
+    return { ...figure, data, layout: { ...variant.layout, template: layout.template } };
+  }
 
   function draw(el) {
     let figure = figures.get(el);
+    const index = variantIndex(figure, el.clientWidth);
+    drawn.set(el, index);
     const own = (figure.layout || {}).template || {};
     let palette = lightPalette(own.layout || {});
     if (isDark()) {
@@ -130,6 +160,8 @@
       }
       figure = recolor(figure, swap);
     }
+    const responsive = Boolean(variantsOf(figure));
+    figure = pick(figure, index);
 
     const style = pageStyle(palette);
     const template = { layout: merge(own.layout || {}, style.layout), data: { ...own.data } };
@@ -139,6 +171,8 @@
     }
 
     const layout = { ...figure.layout, template, autosize: true };
+    // 换版式的图，高度用这种版式自己的
+    if (responsive && layout.height) el.style.height = `${layout.height}px`;
     delete layout.width;
     delete layout.height;
     if (touch) layout.dragmode = false;
@@ -156,12 +190,20 @@
       ]);
       figures.set(el, figure);
       await draw(el);
+      if (variantsOf(figure)) resizer.observe(el);
     } catch (error) {
       console.error(error);
       el.classList.add('failed');
       el.textContent = '图表加载失败';
     }
   }
+
+  // 换版式的图：容器的宽度跨过断点时重画。宽度没跨断点时 plotly 自己跟着容器缩放
+  const resizer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (variantIndex(figures.get(target), target.clientWidth) !== drawn.get(target)) draw(target);
+    }
+  });
 
   // 提前一屏开始画
   const observer = new IntersectionObserver((entries) => {
