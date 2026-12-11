@@ -30,6 +30,7 @@ meta:
   author: 作者
   reading_time: '约 %d 分钟'
   license: 许可协议
+  ai: AI 参与写作
   share: 分享文章
   date_suffix:
     just: 刚刚
@@ -55,6 +56,7 @@ message:
 
 symbol:
   comma: "，"
+  enum: "、"
   period: "。"
   colon: "："
   brackets_l: "（"

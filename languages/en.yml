@@ -30,6 +30,7 @@ meta:
   author: Author
   reading_time: '%d min read'
   license: License
+  ai: AI used in writing
   share: Share
   date_suffix:
     just: Just
@@ -55,6 +56,7 @@ message:
 
 symbol:
   comma: ", "
+  enum: ", "
   period: ". "
   colon: ": "
   brackets_l: "("

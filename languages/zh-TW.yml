@@ -30,6 +30,7 @@ meta:
   author: 作者
   reading_time: '約 %d 分鐘'
   license: 授權條款
+  ai: AI 參與寫作
   share: 分享文章
   date_suffix:
     just: 剛剛
@@ -54,6 +55,7 @@ message:
 
 symbol:
   comma: "，"
+  enum: "、"
   period: "。"
   colon: "："
   brackets_l: "（"

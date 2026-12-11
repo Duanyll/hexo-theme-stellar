@@ -6,7 +6,7 @@
 //     section.copyright-card
 //       div.cc-title                文章标题
 //       button.cc-url               文章地址，点一下复制
-//       dl.cc-meta                  作者、日期、许可协议，一栏一项
+//       dl.cc-meta                  作者、日期、许可协议、参与写作的 AI，一栏一项
 //       div.cc-actions              分享按钮，最右边是给仓库点 Star 的链接
 //       div.cc-qr                   二维码，点了按钮才加载
 //       svg.cc-mark                 右上角的 © 水印
@@ -52,8 +52,11 @@ function layoutDiv() {
     }
   }
 
+  // 参与了正文写作的 AI 模型：front matter 的 ai 里写一个名字，或者列出几个
+  const ai = [].concat(page.ai || []).filter(name => typeof name == 'string' && name.trim().length > 0);
+
   const hasReferences = page.references?.length > 0;
-  const hasCard = license.length > 0 || share.length > 0;
+  const hasCard = license.length > 0 || share.length > 0 || ai.length > 0;
   if (!hasReferences && !hasCard) {
     return '';
   }
@@ -94,6 +97,10 @@ function layoutDiv() {
     }
     if (license.length > 0) {
       el += '<div><dt>' + __('meta.license') + '</dt><dd>' + license + '</dd></div>';
+    }
+    if (ai.length > 0) {
+      // 每个名字包一层，换行时不从名字中间断开
+      el += '<div><dt>' + __('meta.ai') + '</dt><dd>' + ai.map(name => '<span>' + escape_html(name.trim()) + '</span>').join(__('symbol.enum')) + '</dd></div>';
     }
     el += '</dl>';
 
