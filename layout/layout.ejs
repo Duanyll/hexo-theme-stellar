@@ -1,7 +1,39 @@
+<%
+// 文章页和文档页把 accent 的色相写在 <body> 上，整页的强调色和顶部的色晕都跟着它；
+// 其余页面用样式表里的默认色相。见 scripts/helpers/cover.js 和 css/_defines/theme.styl
+var bodyAttrs = '';
+if (page.layout == 'post') {
+  bodyAttrs = ' class="accent-scope" style="--accent-h:' + post_look(page).hue + '"';
+} else if (page.layout == 'wiki' && page.wiki) {
+  bodyAttrs = ' class="accent-scope" style="--accent-h:' + accent_hue(page.wiki) + '"';
+}
+%>
 <!DOCTYPE html>
 <html lang='<%- page.lang %>'>
 <%- partial('_partial/head') %>
-<body>
+<body<%- bodyAttrs %>>
+  <script>
+    // 侧栏搜索框下面的彩线（css/_layouts/widgets/search.styl）。要赶在侧栏画出来之前跑：
+    // 把上一页彩线的状态写成这一页过渡的起点，再按时钟定流动的相位，翻页前后就接得上。
+    // 会话存储里记的是色相，空串表示彩虹。
+    (function () {
+      var root = document.documentElement.style;
+      var hue = document.body.style.getPropertyValue('--accent-h').trim();
+      root.setProperty('--line-delay', -(Date.now() % 10000) + 'ms'); // 周期和样式表里的 $line-period 一致
+      try {
+        var prev = sessionStorage.getItem('line') || '';
+        if (prev !== '') {
+          root.setProperty('--line-from-t', 1);
+          // 两页都有强调色时，起点取离这一页色相近的那个角度，转的时候走近路
+          root.setProperty('--line-from-h', hue === '' ? prev : Math.round(+hue + ((prev - hue) % 360 + 540) % 360 - 180));
+        }
+        sessionStorage.setItem('line', hue);
+        // 从往返缓存里回来的页面不会重新跑这段脚本，显示出来时再记一遍
+        addEventListener('pageshow', function () { sessionStorage.setItem('line', hue); });
+      } catch (e) {}
+    })();
+  </script>
+  <div class='wash' aria-hidden='true'></div>
   <%- partial('_partial/cover/index') %>
   <div class='l_body' id='start'>
     <aside class='l_left' layout='<%- page.layout %>'>

@@ -1,63 +1,158 @@
-// list
+// 文章列表和文档列表。卡片的结构见 layout/index.ejs 的 layout_post_card：
+//
+//   div.post-card.accent-scope.cover-fade|cover-side|cover-top|cover-none
+//     div.card-cover > .cover-art
+//     article.card-body
+//       div.card-meta          日期、分类
+//       h2.post-title          标题和箭头
+//       p.excerpt
+//       div.article-tags
+//     a.card-cover-link
+
 .post-list
   margin: 1rem
-  .post-title:first-child
-    margin-top: .5rem
 
-.post-list
-  .post-title
-    font-weight: 500
-    margin: 1.25rem 0 .75rem 0
-    line-height: 1.2
-    font-size: $fs-h3
-    border-bottom: none
-    color: var(--text-p0)
-    trans1 color
-    @media screen and (max-width: $device-mobile)
-      font-size: $fs-h4
-      margin: 0.5rem 0
-  .wiki .post-title
-    margin-top: 0.5rem
-
-// card
 .post-list .post-card
-  display: block
-  margin: 1rem 0
-  border-radius: $border-card
-  box-shadow: 0 2px 8px 0px rgba(0, 0, 0, 0.02)
-  trans1 all
-  overflow: hidden
-  z-index: 0
-  background: var(--card)
   position: relative
-  .excerpt
-    margin: 1rem 0
-    @media screen and (max-width: $device-mobile)
-      margin: 0.5rem 0
-    >p
-      margin: 1rem 0
-      @media screen and (max-width: $device-mobile)
-        margin: 0.5rem 0
-      line-height: 1.5
-  .meta.cap
-    display: flex
-    flex-wrap: wrap
-    align-items: center
-    margin: 0.25rem 0
-    line-height: 1.5
-    span+span
-      margin-left: 0.5rem
-    span.pin
-      line-height: 0
-      img
-        object-fit: contain
-        height: 1.5em
+  display: block
+  margin: .875rem 0
+  overflow: hidden
+  background: var(--card)
+  border: 1px solid var(--block-border)
+  border-radius: $border-card
+  transition: background-color .3s $ease, border-color .3s $ease
+  &:hover
+    background: var(--accent-tint)
+    border-color: var(--accent-line)
 
-.post-list .post-card:hover
-  box-shadow: 0 1px 4px 0px rgba(0, 0, 0, 0.1), 0 4px 16px 0px rgba(0, 0, 0, 0.1)
-  img 
-    transform: scale(1.02)
-    filter: brightness(80%)
+// 封面在卡片上的几种摆法。用哪种由 scripts/helpers/cover.js 定，写成 .post-card 上的类。
+
+// fade：铺在右半边，左侧淡出，平时半透明，悬停时显出来。字会压在上面，只适合占位封面这种没有细节的图
+.post-card.cover-fade .card-cover
+  position: absolute
+  top: 0
+  right: 0
+  bottom: 0
+  width: 58%
+  opacity: .5
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 75%)
+  mask-image: linear-gradient(to right, transparent, #000 75%)
+  transition: opacity .3s $ease
+  .cover-art
+    width: 100%
+    height: 100%
+.post-card.cover-fade:hover .card-cover
+  opacity: .8
+
+// side：图在右边单独占一栏，字不压图。左边缘羽化一小段，和 fade 的卡片排在一起不生硬
+$card-side-width = 32%
+card-cover-side()
+  .card-cover
+    position: absolute
+    top: 0
+    right: 0
+    bottom: 0
+    width: $card-side-width
+    overflow: hidden
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 20%)
+    mask-image: linear-gradient(to right, transparent, #000 20%)
+  .card-body
+    padding-right: 'calc(%s + .5rem)' % $card-side-width
+  .excerpt
+    padding-right: 0
+
+// top：图横在卡片顶上，字在下面
+card-cover-top()
+  .card-cover
+    position: relative
+    aspect-ratio: 2.6
+    overflow: hidden
+    border-bottom: 1px solid var(--block-border)
+
+.post-card.cover-side, .post-card.cover-top
+  .cover-art
+    width: 100%
+    height: 100%
+    transition: transform .6s $ease
+  &:hover .cover-art
+    transform: scale(1.03)
+
+.post-card.cover-top
+  card-cover-top()
+// 手机上右边放不下一栏图，改成横在顶上
+@media screen and (min-width: $device-mobile + 1)
+  .post-card.cover-side
+    card-cover-side()
+@media screen and (max-width: $device-mobile)
+  .post-card.cover-side
+    card-cover-top()
+
+.post-card .card-body
+  position: relative
+  display: grid
+  gap: 4px
+  padding: 1.125rem 1.25rem
+  @media screen and (max-width: $device-mobile)
+    padding: .875rem 1rem
+
+.post-card .card-meta
+  display: flex
+  align-items: center
+  gap: .5rem
+  font-size: $fs-12
+  line-height: 1.5
+  color: var(--text-p3)
+  time
+    font-family: $ff-code
+  .cat+.cat:before, time+.cat:before
+    content: '/'
+    margin-right: .5rem
+    color: var(--text-meta)
+  .pin
+    color: var(--accent)
+    line-height: 0
+
+.post-card .post-title
+  display: flex
+  justify-content: space-between
+  align-items: flex-start
+  gap: 1rem
+  margin: 0
+  font-size: $fs-h4
+  font-weight: 500
+  line-height: 1.35
+  color: var(--text-p0)
+  transition: color .3s $ease
+  @media screen and (max-width: $device-mobile)
+    font-size: 1.0625rem
+  svg.arrow
+    margin-top: .2em
+    color: var(--text-p3)
+    transition: color .3s $ease
+.post-card:hover .post-title
+  color: var(--accent-ink)
+  svg.arrow
+    color: var(--accent-ink)
+
+.post-card .excerpt
+  margin: 2px 0 0
+  padding-right: 15%
+  max-width: 46em
+  font-size: $fs-14
+  line-height: 1.6
+  color: var(--text-p2)
+  line-clamp(2)
+  @media screen and (max-width: $device-mobile)
+    padding-right: 0
+
+.post-card .article-tags
+  margin-top: .5rem
+  // 整张卡片上盖着一个链接（下面的 .card-cover-link），标签要浮在它上面才点得到
+  a
+    position: relative
+    z-index: 2
+.post-card:hover .article-tags a
+  border-color: var(--accent-line)
 
 .post-card .card-cover-link
   position: absolute
@@ -66,120 +161,30 @@
   width: 100%
   height: 100%
   z-index: 1
+  border-radius: inherit
 
-.post-card .article-tags a
-  position: relative // z-index 只对已定位的元素生效
-  z-index: 2 // 2 比 1 大，所以它会浮在 .card-cover-link 上面
-
-// common article
-.post-list .md-text
-  padding: 1rem
-  @media screen and (max-width: $device-mobile)
-    padding: 0.5rem 1rem
-  p
-    color: var(--text-p2)
-    font-size: $fs-14
-
-
-// posts
-.post-list .post-card .post-cover
-  overflow: hidden
-  width: 'calc(100% + 2 * %s)' % 1rem
-  border-radius: 0
-  margin-left: -1rem
-  margin-top: -1rem
-  margin-right: -1rem
-  background: var(--block)
-  &:not(.lazy)
-    trans1: transform 1s
-  img
-    object-fit: cover
-    width: 100%
-    border-radius: 0
-    height: 280px
-    @media screen and (max-width: 900px)
-      height: 240px
-    @media screen and (max-width: $device-tablet)
-      height: 220px
-    @media screen and (max-width: $device-mobile-425)
-      height: 200px
-    @media screen and (max-width: $device-mobile-375)
-      height: 180px
-
-.post-list .post-card.post.photo
-  .cover
-    position: relative
+// 文档
+.post-list .post-card.wiki .card-body
+  display: flex
+  align-items: center
+  gap: 1.25rem
+  .preview
+    flex: none
     line-height: 0
     img
-      width: 100%
-    .cover-info
-      padding: 1.5rem 1rem
-      position: absolute
-      line-height: 1.2
-      width: 'calc(100% - %s * 2)' % 1rem
-      color: var(--text-p0)
-      &[position=top]
-        top: 0
-        background-image: linear-gradient(rgba(0,0,0,0.2),rgba(0,0,0,0))
-      &[position=bottom]
-        bottom: 0
-        background-image: linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.2))
-      div+div
-        margin-top: 4px
-      .cap
-        font-size: $fs-13
-        color: unset
-      .title
-        font-weight: 500
-        font-size: $fs-h3
-      @media screen and (max-width: $device-mobile)
-        padding: 1rem
-        div+div
-          margin-top: 2px
-        .title
-          font-size: $fs-h4
-        .cap
-          font-size: $fs-12
-  h2
-    margin: .25rem 0
-    font-size: $fs-h4
-
-
-// wiki
-.post-list .post-card.wiki article
-  display: flex
-  flex-wrap: wrap
-  trans1 box-shadow
-  justify-content: center
-  padding: 1rem .5rem
-
-
-.post-list .post-card.wiki article .preview
-  display: flex
-  margin: 1rem 3rem
-  align-items: center
-  img
-    width: 96px
-    max-height: 96px
-    object-fit: contain
-    &:not(.lazy)
-      trans1: transform 0.75s
-.post-list .post-card.wiki article .excerpt
-  margin: 1rem .5rem
-  @media screen and (min-width: 950px)
-    margin-right: 2rem
-  min-width: 280px
-  flex: 1
-  overflow: hidden
-  word-wrap: break-word
-  .caps
-    line-height: 1
-    margin-bottom: 0.75rem
-  .cap
-    background: var(--theme-block)
-    padding: 2px 4px
-    border-radius: 2px
-  p:last-child
-    margin-bottom: 0
-  .cap+.cap
-    margin-left: 4px
+      width: 56px
+      height: 56px
+      object-fit: contain
+  .excerpt
+    flex: 1
+    min-width: 0
+    margin: 0
+    padding: 0
+    display: grid
+    gap: 4px
+    overflow: visible
+    p
+      margin: 2px 0 0
+      font-size: $fs-14
+      line-height: 1.6
+      color: var(--text-p2)

@@ -106,6 +106,7 @@
       month: '<%- __('meta.date_suffix.month') %>',
     },
     root : '<%- config.root %>',
+    ghapi: '<%- theme.api_host.ghapi %>',
   };
 
   // required plugins (only load if needs)
@@ -159,10 +160,6 @@
 
 <!-- optional -->
 <%- partial('../plugins/comments/script') %>
-
-<% if (theme.article.star) { %>
-  <%- js({src: "https://buttons.github.io/buttons.js", async: true}) %>
-<% } %>
 
 <!-- inject -->
 <% if (config.inject && config.inject.script && config.inject.script.length > 0) { %>

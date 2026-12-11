@@ -10,15 +10,33 @@ if (page.title && page.wiki) {
   page.robots = 'noindex,follow';
 }
 
+// 一张卡片：
+//
+//   div.post-card.accent-scope      style 里是这篇文章的 --accent-h 和封面
+//     div.card-cover > .cover-art   封面。怎么摆由 .post-card 上的 cover-fade / cover-side / cover-top 决定，
+//                                   cover-none 没有这一层（scripts/helpers/cover.js）
+//     article                       post_card.ejs / wiki_card.ejs 的内容
+//     a.card-cover-link             盖住整张卡片的链接
 function layout_post_card(layout, post, content) {
   var el = '';
-  var layoutClass = layout;
-  if (layout == 'post' && post.cover != undefined && post.poster != undefined) {
-    layoutClass += ' photo';
+  var name = post.title || post.seo_title || '';
+  if (layout == 'post') {
+    const look = post_look(post);
+    el += '<div class="post-card post has-arrow accent-scope cover-' + look.layout + scrollreveal() + '" style="' + look.style + '">';
+    if (look.layout != 'none') {
+      el += '<div class="card-cover" style="view-transition-name:cover-' + look.id + '">';
+      if (look.image) {
+        el += '<img class="cover-art" loading="lazy" alt="" src="' + look.image + '">';
+      } else {
+        el += '<div class="cover-art"></div>';
+      }
+      el += '</div>';
+    }
+  } else {
+    el += '<div class="post-card ' + layout + ' has-arrow accent-scope' + scrollreveal() + '" style="--accent-h:' + accent_hue(post.wiki || name) + '">';
   }
-  el += '<div class="post-card ' + layoutClass + ' ' + scrollreveal() + '">';
   el += content;
-  el += '<a class="card-cover-link" href="' + url_for(post.link || post.path) + '"></a>';
+  el += '<a class="card-cover-link" href="' + url_for(post.link || post.path) + '" aria-label="' + strip_html(name).replace(/"/g, '&quot;') + '"></a>';
   el += '</div>';
   return el;
 }

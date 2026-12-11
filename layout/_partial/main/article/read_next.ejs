@@ -31,29 +31,34 @@ function layoutDiv() {
       }
     }
   }
+  // 一边一张小卡片。文章的卡片带着对方的 accent 和封面，悬停时能看到要去的那篇是什么颜色
+  function card(id, target, note) {
+    if (!target) {
+      return '<div class="item" id="' + id + '"></div>';
+    }
+    var el = '';
+    var attrs = '';
+    var cover = '';
+    if (page.layout === 'post') {
+      const look = post_look(target);
+      attrs = ' style="' + look.style + '"';
+      cover = '<div class="card-cover" style="view-transition-name:cover-' + look.id + '">';
+      cover += look.image ? '<img class="cover-art" loading="lazy" alt="" src="' + look.image + '">' : '<div class="cover-art"></div>';
+      cover += '</div>';
+    }
+    el += '<a class="item has-arrow' + (attrs ? ' accent-scope' : '') + '" id="' + id + '" href="' + url_for(target.path) + '"' + attrs + '>';
+    el += cover;
+    el += '<span class="note">' + (id == 'prev' ? arrow('back') + note : note + arrow()) + '</span>';
+    el += '<span class="title">' + (target.title || target.seo_title || target.wiki || date(target.date, config.date_format)) + '</span>';
+    el += '</a>';
+    return el;
+  }
   let el = '';
   if (prev || next) {
     el += '<div class="related-wrap reveal" id="read-next">';
     el += '<section class="body">';
-    // prev
-    el += '<div class="item" id="prev">';
-    if (prev) {
-      el += '<div class="note">' + title_prev + '</div>';
-      el += '<a href="' + url_for(prev.path) + '">';
-      el += prev.title || prev.seo_title || prev.wiki || date(prev.date, config.date_format);
-      el += '</a>';
-    }
-    el += '</div>';
-    // next
-    el += '<div class="item" id="next">';
-    if (next) {
-      el += '<div class="note">' + title_next + '</div>';
-      el += '<a href="' + url_for(next.path) + '">';
-      el += next.title || next.seo_title || next.wiki || date(next.date, config.date_format);
-      el += '</a>';
-    }
-    el += '</div>';
-
+    el += card('prev', prev, title_prev);
+    el += card('next', next, title_next);
     el += '</section>';
     el += '</div>';
   }

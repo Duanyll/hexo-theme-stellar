@@ -1,17 +1,17 @@
 <%
 function layoutDiv() {
   var el = '';
-  el += '<article class="md-text">';
-  el += `<div class="preview"><img src="${proj.icon ? proj.icon : theme.default.project}"/></div>`
+  el += '<article class="card-body">';
+  el += `<div class="preview"><img src="${proj.icon ? proj.icon : theme.default.project}" alt=""/></div>`
   el += '<div class="excerpt">';
   if (proj.tags && proj.tags.length > 0) {
-    el += '<div class="caps">';
+    el += '<div class="card-meta">';
       for (let tag of proj.tags) {
-        el += '<span class="cap breadcrumb"' + category_color(tag) + '>' + tag + '</span>';
+        el += '<span class="cat">' + tag + '</span>';
       }
     el += '</div>';
   }
-  el += '<h2 class="post-title">' + (proj.title || proj.name) + '</h2>';
+  el += '<h2 class="post-title"><span>' + (proj.title || proj.name) + '</span>' + arrow() + '</h2>';
   if (proj.description) {
     el += '<p>' + proj.description + '</p>';
   }

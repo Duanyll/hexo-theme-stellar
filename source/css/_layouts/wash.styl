@@ -1,0 +1,56 @@
+// 页面顶部的色晕：从 accent 淡到透明的一层，垫在所有内容下面，跟着页面滚走。
+// 文章页是这篇文章的颜色，列表页上鼠标移到哪张卡片就慢慢变成哪篇的颜色（main.js 的 init.wash）。
+//
+// 结构是 layout.ejs 里 <body> 的第一个元素 div.wash。
+
+// 登记成颜色类型的变量才能过渡
+@css {
+  @property --wash { syntax: '<color>'; inherits: true; initial-value: transparent; }
+}
+
+// 色晕有多浓。列表页吸顶的分栏（partial/navbar.styl）要照着这里的颜色垫底，所以也写在 .nav-wrap 上
+.wash, .nav-wrap
+  --wash-opacity: .22
+  // main.js 把卡片的颜色写在这两个元素的 --wash 上，慢慢过渡过去
+  transition: unquote('--wash .8s ease')
+
+.wash
+  position: absolute
+  top: 0
+  left: 0
+  right: 0
+  height: 100vh
+  min-height: 480px
+  z-index: -1
+  overflow: hidden
+  pointer-events: none
+  opacity: var(--wash-opacity)
+  &:before, &:after
+    content: ''
+    position: absolute
+    top: 0
+    bottom: 0
+  &:before
+    left: 0
+    right: 0
+    background: unquote('linear-gradient(var(--wash), transparent 85%)')
+  // 一团偏在一边的光，慢慢左右漂。比视口宽出一截，动的是 transform，不会触发重绘
+  &:after
+    left: -30%
+    right: -30%
+    background: unquote('radial-gradient(75% 90% at 50% -10%, var(--wash), transparent 70%)')
+    animation: wash-drift 24s ease-in-out infinite alternate
+    @media (prefers-reduced-motion: reduce)
+      animation: none
+  @media print
+    display: none
+
+@keyframes wash-drift
+  from
+    transform: translateX(-22%)
+  to
+    transform: translateX(22%)
+
++dark()
+  .wash, .nav-wrap
+    --wash-opacity: .16

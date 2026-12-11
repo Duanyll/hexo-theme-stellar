@@ -53,6 +53,10 @@ function generate_robots() {
   if (is_home() == true) {
     return '';
   }
+  // 隐藏文章（站点的 scripts/hidden.js）不让搜索引擎收录
+  if (page.hidden) {
+    return '<meta name="robots" content="noindex">';
+  }
   if (page.robots) {
     return '<meta name="robots" content="' + page.robots + '">';
   }
@@ -111,6 +115,7 @@ function generate_redirection() {
     <%- feed_tag(config.feed.path, {title: config.title}) %>
   <% } %>
 
+  <link rel="preload" href="<%- url_for('/fonts/red-hat-display/red-hat-display-latin.woff2') %>" as="font" type="font/woff2" crossorigin>
   <% if (theme.stellar.cdn_css) { %>
     <%- css(theme.stellar.cdn_css) %>
   <% } else { %>
@@ -147,6 +152,8 @@ function generate_redirection() {
         document.documentElement.classList.add('global-darkmode');
       }
       window.currentTheme = enableDarkmode ? 'dark' : 'light';
+      // 侧栏的明暗开关按这个属性显示对应的图标
+      document.documentElement.dataset.darkmode = darkmodeSettings;
     </script>
   <% } %>
 </head>

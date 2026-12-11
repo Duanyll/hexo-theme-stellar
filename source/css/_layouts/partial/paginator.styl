@@ -1,49 +1,43 @@
+// 列表底下的翻页。结构是 Hexo 的 paginator() 输出的：
+//
+//   a|span.extend.prev    上一页，没有时是 span
+//   a.page-number / span.page-number.current / span.space
+//   a|span.extend.next
+
 .paginator-wrap
-  margin: 1rem
+  margin: 1.5rem 1rem 1rem
   display: flex
-  justify-content: space-between
+  justify-content: center
   align-items: center
-  font-size: 1rem
-  font-weight: 700
-  background: var(--card)
-  border-radius: $border-card
-  overflow: hidden
-  box-shadow: 0 2px 8px 0px rgba(0, 0, 0, 0.03)
+  gap: 4px
+  font-size: $fs-14
+  font-weight: 500
   color: var(--text-p3)
-  .page-number
-    padding: 4px 8px
+  .page-number, .extend, .space
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-width: 2.25rem
+    height: 2.25rem
+    padding: 0 .5rem
+    box-sizing: border-box
     border-radius: 8px
-    margin: 2px
-  a.page-number
-    color: var(--text-p3)
+  a.page-number, a.extend
+    color: var(--text-p2)
+    transition: color .2s $ease, background-color .2s $ease
     &:hover
-      color: var(--text-p1)
-      background: var(--block)
-  .extend
-    text-align: center
-    background-size: contain
-    width: 1rem
-    height: 1rem
-    background-origin: content-box
-    background-clip: content-box
-    &.next
-      border-left: 1px dashed var(--block-border)
-      background-image: url('https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/arrow/064b95430caf4.svg')
-    &.prev
-      border-right: 1px dashed var(--block-border)
-      background-image: url('https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/arrow/f049bbd4e88ec.svg')
+      color: var(--text-p0)
+      background: unquote('color-mix(in srgb, var(--text-p0) 6%, transparent)')
   .current
-    font-family: $ff-code
-    background: var(--block)
+    color: var(--text-p0)
+    background: var(--card)
+    box-shadow: inset 0 0 0 1px var(--block-border)
+  // 上一页、下一页分在两头
   .extend
-    padding: 1rem
-    line-height: 0
-    filter: grayscale(100%)
-    img
-      height: 1rem
-    &.disable
-      pointer-events: none
+    font-size: 1rem
+    &.prev
+      margin-right: auto
+    &.next
+      margin-left: auto
   span.extend
-    opacity: 0.25
-  a.extend:hover
-    filter: unset
+    opacity: .3

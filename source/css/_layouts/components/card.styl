@@ -1,66 +1,95 @@
 // 卡片链接，来自 pandoc/filters/card.lua：
 //
-//   a.link-card
+//   a.link-card[.github]
 //     span.card-site
-//       span.card-icon    网站图标，js/plugins/linkcard.js 取回后设成背景图
-//       span.card-url
+//       span.card-icon    网站图标
+//       span.card-url     网址，取回信息后换成域名
+//       span.card-stats   GitHub 仓库的 star、fork、许可证、语言
 //     span.card-title
 //     span.card-desc      简介，取回之前是空的
+//
+// 标题、简介、图标由 js/plugins/linkcard.js 取回来填上，GitHub 的仓库链接会加上 .github。
+// 显示的顺序是标题、简介、网站，用 order 调的。
 
 .md-text a.link-card
+  position: relative
   display: flex
   flex-direction: column
+  gap: 2px
   box-sizing: border-box
-  width: 460px
-  max-width: 100%
-  margin: 1em auto
-  padding: 1rem
+  margin: var(--gap-p) 0
+  padding: .75rem 2.75rem .75rem 1rem
+  border: 1px solid var(--block-border)
+  border-radius: 10px
   background: var(--card)
-  border-radius: $border-bar
-  box-shadow: $boxshadow-card
-  line-height: 1.2
-  trans2: box-shadow transform
+  color: var(--text-p3)
+  line-height: 1.5
+  transition: background-color .3s $ease, border-color .3s $ease, color .3s $ease
+  // 右上角的箭头
+  css-arrow(1rem)
+  &:before, &:after
+    top: .9rem
+    right: 1rem
   &:hover
-    box-shadow: $boxshadow-card-float
-    transform: translateY(-1px)
+    background: var(--accent-tint)
+    border-color: var(--accent-line)
+    color: var(--accent-ink)
+    .card-title
+      color: var(--accent-ink)
   span
     display: block
-  .card-site
-    display: flex
-    align-items: center
-    margin-bottom: 0.75rem
-    overflow: hidden
-  .card-icon
-    flex-shrink: 0
-    width: 16px
-    height: 16px
-    margin-right: 8px
-    border-radius: 4px
-    background: url(hexo-config('default.link')) left center / contain no-repeat
-  .card-url
-    font-size: $fs-12
-    font-weight: 500
-    line-height: 1.5
-    color: var(--text-p3)
-    opacity: .75
-    txt-ellipsis()
   .card-title
-    font-size: 1rem
+    order: 1
+    font-size: $fs-15
     font-weight: 500
-    color: var(--text-p1)
-    display: -webkit-box
-    -webkit-box-orient: vertical
-    -webkit-line-clamp: 2
-    overflow: hidden
+    color: var(--text-p0)
+    transition: color .3s $ease
+    txt-ellipsis()
   .card-desc
-    margin-top: 0.5rem
-    font-size: $fs-12
-    font-weight: 500
-    color: var(--text-p3)
-    text-align: justify
-    display: -webkit-box
-    -webkit-box-orient: vertical
-    -webkit-line-clamp: 3
-    overflow: hidden
+    order: 2
+    font-size: $fs-13
+    color: var(--text-p2)
+    line-clamp(2)
     &:empty
       display: none
+  .card-site
+    order: 3
+    display: flex
+    align-items: center
+    gap: 6px
+    margin-top: 4px
+    overflow: hidden
+    font-size: $fs-12
+    color: var(--text-p3)
+  .card-icon
+    flex: none
+    width: 14px
+    height: 14px
+    border-radius: 3px
+    // 取回网站图标之前是一个链接的图标
+    &:not(.loaded)
+      background: currentColor
+      mask-icon($icon-link)
+    &.loaded
+      background: center / contain no-repeat
+  .card-url
+    txt-ellipsis()
+  .card-stats
+    display: flex
+    flex: none
+    align-items: center
+    gap: 12px
+    margin-left: 6px
+    >span
+      display: inline-flex
+      align-items: center
+      gap: 4px
+    svg
+      width: 1em
+      height: 1em
+  // GitHub 仓库：图标换成 GitHub 的标志
+  &.github .card-icon
+    background: currentColor
+    mask-icon($icon-github)
+  @media print
+    break-inside: avoid

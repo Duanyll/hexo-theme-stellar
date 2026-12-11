@@ -1,64 +1,101 @@
+// 列表页顶上的一排分栏：近期发布、分类、标签、归档……
+//
+// 一排字，下面一条发丝线，当前分栏下面有一段短线。吸在顶上之后这些都不动、不变样，
+// 只是后面多一层毛玻璃，让滚到下面的内容化开：
+//   - 不画框、不加底色块。侧栏上已经有一条带边框的分段菜单，这里再画一条会长得像又对不齐；
+//   - 毛玻璃比这排字宽，两头各伸出去一截并淡出，没有竖直的边；
+//   - 毛玻璃垫的底色不是固定的页面底色，而是页面底色叠上这个位置的色晕（_layouts/wash.styl），
+//     所以在页面顶部的渐变上也看不出一块。--nav-wash（0 到 1）是色晕在这个位置还剩几成。
+// .stuck 和 --nav-wash 由 main.js 的 init.sticky 写，鼠标移到卡片上时 init.wash 还会改 --wash。
+
+$nav-bleed = 2rem // 毛玻璃比卡片每边宽出多少，这一段用来淡出
+
 .nav-wrap
   position: sticky
   position: -webkit-sticky
   margin-top: -0.5rem
-  top: -2px
-  background: var(--site-bg)
+  top: 0
   padding: 0 1rem
   z-index: 8
   margin-bottom: 1px
+  &:before
+    content: ''
+    position: absolute
+    top: 0
+    bottom: 0
+    left: 1rem - $nav-bleed
+    right: 1rem - $nav-bleed
+    z-index: -1
+    // 里面一层算出这个位置的背景色，外面一层让它透一点，滚到下面的内容还隐约看得见
+    background: unquote('color-mix(in srgb, color-mix(in srgb, var(--wash) calc(var(--nav-wash, 0) * var(--wash-opacity) * 100%), var(--site-bg)) 78%, transparent)')
+    backdrop-filter: blur(20px)
+    -webkit-backdrop-filter: blur(20px)
+    -webkit-mask-image: 'linear-gradient(to right, transparent, #000 %s, #000 calc(100% - %s), transparent)' % ($nav-bleed $nav-bleed)
+    mask-image: 'linear-gradient(to right, transparent, #000 %s, #000 calc(100% - %s), transparent)' % ($nav-bleed $nav-bleed)
+    opacity: 0
+    transition: opacity .2s $ease
+  &.stuck:before
+    opacity: 1
+  // 发丝线
   &:after
     content: ''
-    width: 'calc(100% - 2 * %s)' % 1rem
-    height: 2px
-    border-radius: 2px
     position: absolute
-    bottom: 0
     left: 1rem
-    background: var(--block-hover)
+    right: 1rem
+    bottom: 0
+    height: 1px
+    background: var(--block-border)
 
-nav.cap
+.nav-wrap nav
   display: flex
   overflow: scroll visible
   scrollbar(0, 0)
   >p
     margin: 0
   a
-    padding: .25rem 1rem
+    padding: .25rem .75rem
     margin: 10px 0 8px 0
     line-height: 2
     color: var(--text-p3)
-    border-radius: 4px
+    border-radius: 6px
     font-weight: 500
     white-space: nowrap
     position: relative
     z-index: 1
+    transition: color .2s $ease, background-color .2s $ease
+    // 当前分栏下面的短线，压在发丝线上
     &:after
+      content: ''
       height: 2px
       position: absolute
       bottom: -8px
-      left: 1rem
-      right: 1rem
-      background: $color-theme
+      left: .75rem
+      right: .75rem
+      background: var(--text-p0)
       border-radius: 2px
       pointer-events: none
+      transform: scaleX(0)
+      transition: transform .3s $ease
     &:hover
-      background: var(--block-hover)
+      background: unquote('color-mix(in srgb, var(--text-p0) 6%, transparent)')
     &.active, &:hover
-      color: var(--text-p1)
-    &.active
-      background: var(--card)
-      box-shadow: $boxshadow-button
+      color: var(--text-p0)
     &.active:after
-      content: ''
+      transform: scaleX(1)
   a+a
-    margin-left: 4px
+    margin-left: 2px
 
+// 手机上这一排通到屏幕两边，可以横着滑；毛玻璃也通栏，不用淡出
 @media screen and (max-width: $device-mobile-max)
   .nav-wrap
     margin-top: 0
     padding-left: 0
     padding-right: 0
+    &:before
+      left: 0
+      right: 0
+      -webkit-mask-image: none
+      mask-image: none
     nav
       a:first-child
         margin-left: 1rem
@@ -67,11 +104,4 @@ nav.cap
 
 @media print
   .nav-wrap
-    margin-top: 0
-    padding-left: 0
-    padding-right: 0
-    nav
-      a:first-child
-        margin-left: 1rem
-      a:last-child
-        margin-right: 1rem
+    display: none

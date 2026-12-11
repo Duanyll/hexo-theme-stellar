@@ -1,0 +1,13 @@
+// 页面之间的过渡。支持跨页面 View Transitions 的浏览器里，点链接换页时新旧页面淡入淡出，
+// 列表卡片上的封面会移动、放大成文章页头部的封面：两边用同一个 view-transition-name，
+// 模板里写成 cover-文章标识（scripts/helpers/cover.js 的 id）。
+// 不支持的浏览器照常跳转。
+
+@css {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+  ::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+  }
+}

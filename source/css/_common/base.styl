@@ -8,16 +8,17 @@ pre
 
 a
   text-decoration: none
-  color: var(--theme-link)
+  color: var(--accent)
   &:hover
-    color: $color-hover
+    color: var(--accent-ink)
 
 .md-text p:not([class]) 
   text-align: convert(hexo-config('style.text-align'))
 
 hr
-  color: var(--text-meta)
-  opacity: .1
+  border: none
+  height: 1px
+  background: var(--block-border)
 
 
 img
@@ -45,14 +46,16 @@ table:not([class])
   scrollbar()
   th
     background: var(--block)
+    font-weight: 500
+    color: var(--text-p0)
   td,th
     padding: 0.5em 1em
-    border: 1px solid var(--block-hover)
+    border: 1px solid var(--block-border)
     line-height: 1.5
   tr
     word-break: keep-all
     white-space:nowrap
-    trans()
+    transition: background .2s $ease
     &:hover
       background: var(--block)
 

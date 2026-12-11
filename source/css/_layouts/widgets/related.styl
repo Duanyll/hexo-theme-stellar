@@ -1,8 +1,19 @@
+// 文档页侧栏里同一组的其它项目
 .widget-wrapper.related .widget-body a
+  display: block
   margin-top: 0.5rem
   margin-bottom: 1rem
+  line-height: 1.4
   .title 
-    font-weight: 700
+    display: block
+    font-weight: 600
     font-size: $fs-14
+    color: var(--text-p1)
+    transition: color .2s $ease
   .excerpt
-    -webkit-line-clamp: 3
+    margin-top: .25rem
+    font-size: $fs-12
+    color: var(--text-p3)
+    line-clamp(3)
+  &:hover .title
+    color: var(--text-p0)

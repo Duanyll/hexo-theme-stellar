@@ -34,16 +34,17 @@
       margin: 0
       left: 0
       background: var(--site-bg)
-      box-shadow: $boxshadow-card-float
       z-index: 9
     .l_main
       max-width: 100%
   .l_body.mobile
     .l_left
-      transition: transform .3s ease-out
+      transition: transform .3s $ease, box-shadow .3s $ease
+  // 抽屉拉出来时才有边线和投影，收起时不让投影漏到屏幕边上
   .l_body.mobile.sidebar
     .l_left
       transform: translateX(0px)
+      box-shadow: 1px 0 0 var(--block-border), 0 0 48px rgba(0, 0, 0, .14)
 
 @media print
   .l_body

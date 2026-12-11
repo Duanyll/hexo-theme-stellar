@@ -1,0 +1,51 @@
+<%
+// 文章头部：封面、日期等信息、标题、简介、标签。只有 layout: post 的文章用。
+//
+//   header.article-header
+//     div.article-hero            style 里是封面，见 scripts/helpers/cover.js
+//       .hero-glow                封面模糊后垫在下面的一层光晕
+//       .cover-art                封面
+//     div.article-meta
+//     h1.article-title
+//     p.article-desc              front-matter 里写了 description 才有
+//     div.article-tags
+function layoutDiv() {
+  const look = post_look(page);
+  const title = page.h1 || page.title;
+  var el = '<header class="article-header">';
+
+  if (page.cover !== false) {
+    el += '<div class="article-hero' + (look.image ? ' photo' : '') + '" style="' + look.style + ';view-transition-name:cover-' + look.id + '">';
+    if (look.image) {
+      el += '<div class="hero-glow" style="background-image:url(&quot;' + look.image + '&quot;)"></div>';
+      el += '<img class="cover-art" alt="" src="' + look.image + '">';
+    } else {
+      el += '<div class="hero-glow cover-art"></div>';
+      el += '<div class="cover-art"></div>';
+    }
+    el += '</div>';
+  }
+
+  el += '<div class="article-meta">';
+  el += '<span title="' + __('meta.created') + '">' + icon('calendar');
+  el += (page.hidden ? __('meta.hidden') + ' · ' : '');
+  el += '<time datetime="' + date_xml(page.date) + '">' + date(page.date, config.date_format) + '</time></span>';
+  // 改过才显示更新日期
+  if (date(page.updated, 'YYYY-MM-DD') !== date(page.date, 'YYYY-MM-DD')) {
+    el += '<span>' + icon('history') + __('meta.updated') + ' <time datetime="' + date_xml(page.updated) + '">' + date(page.updated, config.date_format) + '</time></span>';
+  }
+  el += '<span>' + icon('clock') + __('meta.reading_time', reading_time(page)) + '</span>';
+  el += '</div>';
+
+  if (title && title.length > 0) {
+    el += '<h1 class="article-title"><span>' + title + '</span></h1>';
+  }
+  if (page.description) {
+    el += '<p class="article-desc">' + page.description + '</p>';
+  }
+  el += partial('post_tags', {post: page});
+  el += '</header>';
+  return el;
+}
+%>
+<%- layoutDiv() %>

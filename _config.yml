@@ -53,15 +53,12 @@ breadcrumb:
 
 ######## Article ########
 article:
-  # 如果没有指定封面，是否根据 tags 作为关键词搜索封面图片？
-  auto_cover: false # search from https://source.unsplash.com/
-  # 如果没有指定横幅，是否根据 tags 作为关键词搜索横幅图片？
-  auto_banner: false # search from https://source.unsplash.com/
+  # 封面和 accent 色不在这里配：每篇文章在 front-matter 里写 cover（图片地址）和 cover_color（色相或 #rrggbb），
+  # 没写的由文章路径生成占位封面，见 scripts/helpers/cover.js
+  # 图片封面在列表卡片上怎么摆：side 在右边单独占一栏，top 横在顶上，fade 铺在字后面。单篇文章可以在 front-matter 里写 cover_layout
+  cover_layout: side
   # 如果没有指定 excerpt 和 description，将自动取多长的内容作为文章摘要？
   auto_excerpt: 200
-  # 分类颜色
-  category_color:
-    '探索号': '#f44336'
   # 文章许可协议
   license: '本文采用 [署名-非商业性使用-相同方式共享 4.0 国际](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可协议，转载请注明出处。'
   # 分享
@@ -190,8 +187,10 @@ comments:
 ######## Footer ########
 footer:
   social:
+    # icon 写图标的名字，有哪些见 icons/icons.json；darkmode 是明暗开关
     # github:
-    #   icon: '<img src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/social/08a41b181ce68.svg"/>'
+    #   icon: github
+    #   title: GitHub
     #   url: /
     # music:
     #   icon: '<img src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/social/3845874.svg"/>'
@@ -333,8 +332,9 @@ style:
     code: 85% # 14px
     codeblock: 0.8125rem # 13px
   font-family:
-    logo: 'system-ui, "Microsoft Yahei", "Segoe UI", -apple-system, Roboto, Ubuntu, "Helvetica Neue", Arial, "WenQuanYi Micro Hei", sans-serif'
-    body: 'system-ui, "Microsoft Yahei", "Segoe UI", -apple-system, Roboto, Ubuntu, "Helvetica Neue", Arial, "WenQuanYi Micro Hei", sans-serif'
+    # 西文用主题自带的 Red Hat Display（只包含拉丁字母和数字），汉字落到后面的系统字体
+    logo: '"Red Hat Display", system-ui, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, "WenQuanYi Micro Hei", sans-serif'
+    body: '"Red Hat Display", system-ui, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, "WenQuanYi Micro Hei", sans-serif'
     code: 'Menlo, Monaco, Consolas, system-ui, "Courier New", monospace, sans-serif'
     codeblock: 'Menlo, Monaco, Consolas, system-ui, "Courier New", monospace, sans-serif'
   text-align: left
@@ -344,17 +344,9 @@ style:
     bar: 6px
     image: 6px
   color:
-    # 动态颜色（会根据明暗主题重设明度值，只用关心色相和饱和度即可）
-    background: 'hsl(212 16% 98%)' # 浅色背景颜色
-    block: 'hsl(212 8% 95%)' # 块背景颜色
-    code: 'hsl(14 100% 48%)' # 行内代码颜色
-    text: 'hsl(0 0% 20%)' # 文本颜色
-    # 主题色配置（不会根据明暗动态调整，请设置为通用的颜色）
-    theme: 'hsl(192 98% 55%)' # 主题色
-    accent: 'hsl(14 100% 57%)' # 强调色
-    link: 'hsl(207 90% 54%)' # 超链接颜色
-    button: 'hsl(192 98% 55%)' # 按钮颜色
-    hover: 'hsl(14 100% 57%)' # 按钮高亮颜色
+    # 默认的 accent 色相（OKLCH，0-360）：列表页、关于页这些不属于某篇文章的页面用它。
+    # 文章页用各自封面的色相。中性色（背景、文字、线）在 source/css/_defines/theme.styl 里
+    accent_hue: 235
   link:
     underline: true # true / false
   animated_avatar:
@@ -368,7 +360,6 @@ style:
     error: 加载失败，请稍后重试。
   gradient: # https://webgradients.com/
     start: 'linear-gradient(to right, hsl(215, 95%, 64%), hsl(195, 95%, 60%), hsl(165, 95%, 56%), hsl(165, 95%, 56%), hsl(195 95% 60%), hsl(215, 95%, 64%))'
-    search: 'linear-gradient(to right, #04F3FF, #08FFC6, #DDF730, #FFBD19, #FF1FE0, #C418FF, #04F3FF)'
 
 default:
   avatar: https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/avatar/round/3442075.svg

@@ -1,74 +1,31 @@
-// 带颜色的构件共用的一组变量：
-//   --theme            强调色（图标）
-//   --theme-border     边框
-//   --theme-block      背景
-//   --theme-codeblock  里面代码块的背景
-// 同时把 --text-p0 ~ p2 调成同色系，里面的文字就跟着变色。
-//
-// 用到的地方：提示框和折叠（.callout / .fold 加类型），文章标签和时间线（.colorful[color]）。
+// 提示框和折叠按类型分的颜色。每种类型只定一个 --c，
+// 底色、色条、标题的颜色都由它调出来（callout.styl / fold.styl），正文保持中性色。
 
-set_dynamic_color($theme)
-  --theme: $theme
-  --theme-border: hsl(hue($theme), 50, 80)
-  --theme-block: hsl(hue($theme), 90, 92)
-  --theme-codeblock: hsl(hue($theme), 50, 95)
-  --text-p0: hsl(hue($theme), 55, 16)
-  --text-p1: hsl(hue($theme), 55, 20)
-  --text-p2: hsl(hue($theme), 90, 24)
+.callout, .fold
+  --c: var(--text-p3)
+.callout.note, .fold.note
+  --c: unquote('oklch(.6 .13 245)')
+.callout.tip, .fold.tip
+  --c: unquote('oklch(.6 .13 155)')
+.callout.warning, .fold.warning
+  --c: unquote('oklch(.68 .14 75)')
+.callout.danger, .fold.danger
+  --c: unquote('oklch(.6 .17 22)')
 
-// 没有指定颜色时是中性的灰色
-.tag-plugin, .callout, .fold
+// 深色背景上要亮一些
++dark()
+  .callout.note, .fold.note
+    --c: unquote('oklch(.74 .11 245)')
+  .callout.tip, .fold.tip
+    --c: unquote('oklch(.74 .12 155)')
+  .callout.warning, .fold.warning
+    --c: unquote('oklch(.8 .12 80)')
+  .callout.danger, .fold.danger
+    --c: unquote('oklch(.72 .14 22)')
+
+// 时间线这类旧构件还在用的一组变量，一律中性色
+.tag-plugin
   --theme: var(--text-p1)
   --theme-border: var(--block-border)
   --theme-block: var(--block)
   --theme-codeblock: var(--block-hover)
-
-.colorful[color='red'], .callout.danger, .fold.danger
-  set_dynamic_color($c-red)
-.colorful[color='orange']
-  set_dynamic_color($c-orange)
-.colorful[color='yellow'], .callout.warning, .fold.warning
-  set_dynamic_color($c-yellow)
-.colorful[color='green'], .callout.tip, .fold.tip
-  set_dynamic_color($c-green)
-.colorful[color='cyan']
-  set_dynamic_color($c-cyan)
-.colorful[color='blue'], .callout.note, .fold.note
-  set_dynamic_color($c-blue)
-.colorful[color='purple']
-  set_dynamic_color($c-purple)
-
-set_darkmode_tags()
-  set_dynamic_color($theme)
-    --theme: $theme
-    --theme-border: hsl(hue($theme), 50, 24)
-    --theme-block: hsl(hue($theme), 16, 16)
-    --theme-codeblock: hsl(hue($theme), 12, 18)
-    --text-p0: hsl(hue($theme), 100, 85)
-    --text-p1: hsl(hue($theme), 50, 75)
-    --text-p2: hsl(hue($theme), 80, 72)
-  .colorful[color='red'], .callout.danger, .fold.danger
-    set_dynamic_color($c-red)
-  .colorful[color='orange']
-    set_dynamic_color($c-orange)
-  .colorful[color='yellow'], .callout.warning, .fold.warning
-    set_dynamic_color($c-yellow)
-  .colorful[color='green'], .callout.tip, .fold.tip
-    set_dynamic_color($c-green)
-  .colorful[color='cyan']
-    set_dynamic_color($c-cyan)
-  .colorful[color='blue'], .callout.note, .fold.note
-    set_dynamic_color($c-blue)
-  .colorful[color='purple']
-    set_dynamic_color($c-purple)
-
-if hexo-config('style.darkmode') == 'auto'
-  @media (prefers-color-scheme: dark)
-    set_darkmode_tags()
-
-if hexo-config('style.darkmode') == 'always'
-  set_darkmode_tags()
-
-if hexo-config('style.darkmode') == 'switch'
-  .global-darkmode
-    set_darkmode_tags()

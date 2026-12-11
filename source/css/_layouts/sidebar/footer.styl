@@ -1,37 +1,42 @@
 .l_left>.footer
   margin: 0.5rem var(--gap-l) 1rem
 
+// 侧栏底部的一排图标（layout/_partial/sidebar/index.ejs）
 .social-wrap
-  display: grid
-  grid-gap: 0.25rem 0.25rem
-  grid-template-columns: repeat(auto-fill, 32px)
+  display: flex
+  flex-wrap: wrap
+  gap: 2px
+  margin-left: -6px
   a.social
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 2rem
+    height: 2rem
+    border-radius: 8px
+    font-size: 1.125rem
     line-height: 0
-    display: inline-block
-    padding: 6px
-    border-radius: 4px
-    filter: grayscale(100%)
-    overflow: hidden
-    background: transparent
-    trans3: box-shadow background transform
+    color: var(--text-p3)
+    transition: color .2s $ease, background-color .2s $ease
+    img
+      width: 20px
+      height: 20px
     &:hover
-      color: $color-hover
-      z-index: 1
-      filter: unset
-      transform: translateY(-1px)
-      background: linear-gradient(145deg, #ddd, #fff)
-      box-shadow: 2px 4px 8px #ddd, -2px -4px 8px #fff
-      if hexo-config('style.darkmode') == 'auto'
-        @media (prefers-color-scheme: dark)
-          box-shadow: none
-      if hexo-config('style.darkmode') == 'always'
-        box-shadow: none
-
-if hexo-config('style.darkmode') == 'switch'
-  .global-darkmode .social-wrap
-    a.social
-      &:hover
-        box-shadow: none
+      color: var(--text-p0)
+      background: unquote('color-mix(in srgb, var(--text-p0) 7%, transparent)')
+  // 明暗开关有三个图标，显示哪个由 <html> 上的 data-darkmode 决定：auto、true、false
+  .dm-dark, .dm-light
+    display: none
+[data-darkmode='true'] .social-wrap
+  .dm-auto
+    display: none
+  .dm-dark
+    display: inline
+[data-darkmode='false'] .social-wrap
+  .dm-auto
+    display: none
+  .dm-light
+    display: inline
 
 .proj-wrap
   display: grid
@@ -49,5 +54,5 @@ if hexo-config('style.darkmode') == 'switch'
     svg
       margin-right: .5em
     &:hover
-      color: $color-hover
+      color: var(--text-p0)
       background: var(--card)

@@ -1,0 +1,54 @@
+// 步骤：::: steps 包住一个有序列表，pandoc 直接输出成
+//
+//   div.steps > ol > li
+//
+// 每一步前面是带圈的序号，序号之间用一条细线连起来。PDF 里就是普通的有序列表。
+
+.md-text .steps >ol
+  --b: 1.75rem // 序号圆圈的直径
+  counter-reset: step
+  list-style: none
+  margin: var(--gap-p) 0
+  padding: 0
+  >li
+    counter-increment: step
+    position: relative
+    min-height: unquote('calc(var(--b) + .4rem)')
+    padding: .15rem 0 1.125rem unquote('calc(var(--b) + 1rem)')
+    font-size: $fs-p
+    line-height: 1.7
+    &:before
+      content: counter(step)
+      position: absolute
+      top: 0
+      left: 0
+      width: var(--b)
+      height: var(--b)
+      line-height: var(--b)
+      text-align: center
+      font-size: $fs-13
+      font-weight: 600
+      color: var(--text-p1)
+      border-radius: 999px
+      background: var(--card)
+      box-shadow: inset 0 0 0 1px var(--block-border)
+    // 连到下一步的线
+    &:after
+      content: ''
+      position: absolute
+      top: unquote('calc(var(--b) + .4rem)')
+      bottom: .4rem
+      left: unquote('calc(var(--b) / 2 - .5px)')
+      width: 1px
+      background: var(--block-border)
+    &:last-child
+      padding-bottom: 0
+      &:after
+        display: none
+    >p
+      font-size: $fs-p
+      line-height: 1.7
+    >:first-child
+      margin-top: 0
+    >:last-child
+      margin-bottom: 0

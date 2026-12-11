@@ -18,7 +18,7 @@ hexo.extend.helper.register('popular_posts_wrapper', function(args){
   var returnHTML = "";
   var div = `
     <section class='header'>
-      <div class='title cap theme'>${title}</div>
+      <div class='title cap'>${title}</div>
     </section>
     <section class='body'>
     `;

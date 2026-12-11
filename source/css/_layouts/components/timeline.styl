@@ -28,18 +28,18 @@
     box-sizing: border-box
     max-width: @max-width
   &[highlight] .header:before
-    background: $color-theme
+    background: var(--accent)
   &+.timenode
     margin-top: 1rem
   &:hover .header
     p
       color: var(--text-p1)
     .user-info
-      background: $color-theme
+      background: var(--accent)
       span
         color: var(--card)
     &:before
-      background: $color-theme
+      background: var(--accent)
       height: 16px
       top: 'calc(50% - 0.5 * %s)' % @height
       transform: scale(1)
@@ -69,7 +69,7 @@
       margin: 0 4px 0 0
       object-fit: contain
     &:hover
-      background: $color-hover
+      background: var(--accent)
   &,p  
     font-weight: 500
     color: var(--text-p3)
@@ -100,7 +100,7 @@
   border-top-left-radius: 2px
   padding: 0.5rem 1rem
   margin-top: 4px
-  box-shadow: $boxshadow-block
+  border: 1px solid var(--block-border)
   p
     font-size: $fs-14
     img  
@@ -137,7 +137,7 @@
     a 
       color: inherit
       &:hover
-        color: $color-hover
+        color: var(--accent)
   a
     &:has(img):after
       display: none

@@ -1,0 +1,22 @@
+// 文章的标签：列表卡片和文章头部都是同一种小标签（layout/_partial/main/article/post_tags.ejs）
+
+.article-tags
+  display: flex
+  flex-wrap: wrap
+  gap: 6px
+  .tag
+    padding: 1px 8px
+    font-size: $fs-12
+    line-height: 1.5
+    border-radius: 6px
+    border: 1px solid var(--block-border)
+    background: unquote('color-mix(in srgb, var(--card) 70%, transparent)')
+    color: var(--text-p2)
+    transition: color .2s $ease, border-color .3s $ease
+    &:before
+      content: '#'
+      margin-right: 1px
+      opacity: .45
+  a.tag:hover
+    color: var(--accent-ink)
+    border-color: var(--accent-line)

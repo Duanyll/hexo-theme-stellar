@@ -4,9 +4,11 @@
 
 nav.menu
   margin: 1rem 0
-  background: var(--block)
+  padding: 2px
+  gap: 2px
+  background: unquote('color-mix(in srgb, var(--block) 70%, transparent)')
   border: 1px solid var(--block-border)
-  border-radius: 6px
+  border-radius: 9px
   display: flex
   flex-wrap: wrap
   &::-webkit-scrollbar
@@ -18,18 +20,20 @@ nav.menu
   a.nav-item
     text-overflow: ellipsis
     word-break: keep-all
-    margin: 1px
-    border-radius: 4px
+    border-radius: 6px
     font-size: $fs-14
     font-weight: 500
     overflow: hidden
     padding: 0.375rem 0.5rem
     color: var(--text-p3)
     text-align: center
-    &.active, &:hover
-      color: var(--text-p1)
+    transition: color .2s $ease, background-color .2s $ease
+    &:hover
+      color: var(--text-p0)
+    &.active
+      color: var(--text-p0)
       background: var(--card)
-      box-shadow: $boxshadow-button
+      box-shadow: 0 0 0 1px var(--block-border)
 
 .l_left .menu a.nav-item
   flex-grow: 1
@@ -87,7 +91,8 @@ nav.menu
 
   a.title
     font-size: 1.75rem
-    font-weight: 900
+    font-weight: 700
+    letter-spacing: -.02em
     color: inherit
     line-height: 1.2
     display: block

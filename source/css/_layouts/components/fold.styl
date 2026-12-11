@@ -4,42 +4,46 @@
 //     summary          标题
 //     div.fold-body    正文
 //
-// 颜色变量在 colors.styl。
+// 类型色 --c 在 colors.styl。没有类型的是一个细线框，有类型的带一层很淡的底色。
 
 .md-text details.fold
   display: block
   margin: var(--gap-p) 0
-  border-radius: $border-block
-  background: var(--theme-block)
-  border: 1px solid var(--theme-border)
+  border-radius: 10px
+  border: 1px solid var(--block-border)
+  &.note, &.tip, &.warning, &.danger
+    border-color: unquote('color-mix(in oklch, var(--c) 28%, var(--block-border))')
+    background: unquote('color-mix(in oklch, var(--c) 5%, transparent)')
+    >summary
+      color: unquote('color-mix(in oklch, var(--c) 82%, var(--text-p0))')
   >summary
     position: relative
-    padding: 1rem 2.5rem 1rem 1rem
+    padding: .75rem 1rem .75rem 2.5rem
     cursor: pointer
-    color: var(--text-p2)
+    color: var(--text-p1)
     font-size: $fs-14
     font-weight: 500
-    line-height: 1.2
+    line-height: 1.5
     outline: none
     list-style: none
+    transition: color .2s $ease
     &::-webkit-details-marker
       display: none
     &:hover
       color: var(--text-p0)
-    // 右边的加减号
-    &:after
-      content: '+'
+    // 左边的小箭头，展开时转下来
+    &:before
+      content: ''
       position: absolute
-      top: 50%
-      right: 1rem
-      transform: translateY(-50%)
-      line-height: 1
-      text-align: center
-  &[open] >summary
-    color: var(--text-p1)
-    font-weight: 700
-    &:after
-      content: '-'
+      top: .95rem
+      left: .875rem
+      width: 1rem
+      height: 1rem
+      background: var(--c)
+      mask-icon($icon-chevron-right)
+      transition: transform .2s $ease
+  &[open] >summary:before
+    transform: rotate(90deg)
   >.fold-body
     padding: 0 1rem 1rem
     color: var(--text-p1)
@@ -50,3 +54,16 @@
     // 里面的块紧凑一些
     *
       --gap-p: var(--gap-p-compact)
+
+// 展开和收起带动画。要浏览器能在 0 和 auto 之间过渡高度（interpolate-size），不支持的直接开合
+@css {
+  @supports (interpolate-size: allow-keywords) {
+    .md-text details.fold { interpolate-size: allow-keywords; }
+    .md-text details.fold::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size .3s cubic-bezier(.4, 0, .2, 1), content-visibility .3s allow-discrete;
+    }
+    .md-text details.fold[open]::details-content { block-size: auto; }
+  }
+}

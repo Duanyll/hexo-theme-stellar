@@ -1,0 +1,58 @@
+// 模板里用 icon() 和 arrow() 放进来的图标，见 scripts/helpers/icon.js
+
+svg.ico
+  width: 1em
+  height: 1em
+  flex: none
+  vertical-align: -0.125em
+
+// 箭头：平时只有箭头尖，悬停到它所在的链接或卡片上时，横线从 0 展开，箭头尖右移。
+// 触发的元素加 .has-arrow；向左的箭头再加 .back
+svg.arrow
+  width: 1em
+  height: 1em
+  flex: none
+  fill: none
+  stroke: currentColor
+  stroke-width: 2.5
+  stroke-linecap: round
+  stroke-linejoin: round
+  overflow: visible
+  vertical-align: -0.125em
+  line
+    transform-box: fill-box
+    transform-origin: right center
+    transform: translateX(-2px) scaleX(0)
+    transition: transform .3s $ease
+  polyline
+    transition: transform .3s $ease
+  &.back
+    transform: scaleX(-1)
+.has-arrow:hover svg.arrow
+  line
+    transform: translateX(4px) scaleX(1)
+  polyline
+    transform: translateX(4px)
+
+// 伪元素画的同一个箭头：没法在里面放 <svg> 的地方用（pandoc 输出的卡片链接）。
+// 横线画在 :before，箭头尖画在 :after，两个伪元素叠在同一个位置
+css-arrow($size = 1rem)
+  &:before, &:after
+    content: ''
+    position: absolute
+    width: $size
+    height: $size
+    background: currentColor
+    pointer-events: none
+    transition: transform .3s $ease
+  &:before
+    mask-icon($icon-arrow-line)
+    transform-origin: 80% center
+    transform: translateX(-2px) scaleX(0)
+  &:after
+    mask-icon($icon-arrow-head)
+  &:hover
+    &:before
+      transform: translateX(4px) scaleX(1)
+    &:after
+      transform: translateX(4px)

@@ -27,6 +27,8 @@ meta:
   hidden: Hidden Post
   created: 'Posted on'
   updated: 'Updated on'
+  author: Author
+  reading_time: '%d min read'
   license: License
   share: Share
   date_suffix:
@@ -57,3 +59,11 @@ symbol:
   colon: ": "
   brackets_l: "("
   brackets_r: ")"
+
+share:
+  wechat: WeChat QR code
+  weibo: Share on Weibo
+  email: Share by email
+  link: Copy link
+  print: Print
+  source: View source

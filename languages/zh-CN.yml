@@ -27,6 +27,8 @@ meta:
   hidden: 隐藏文章
   created: 发布于
   updated: 更新于
+  author: 作者
+  reading_time: '约 %d 分钟'
   license: 许可协议
   share: 分享文章
   date_suffix:
@@ -57,3 +59,11 @@ symbol:
   colon: "："
   brackets_l: "（"
   brackets_r: "）"
+
+share:
+  wechat: 微信扫码
+  weibo: 分享到微博
+  email: 邮件分享
+  link: 复制链接
+  print: 打印
+  source: 查看源码

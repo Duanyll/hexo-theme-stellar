@@ -1,172 +1,140 @@
 <%
+// 文章末尾：参考资料，和一张版权与分享的卡片。
+//
+//   div.article-footer
+//     section.references
+//     section.copyright-card
+//       div.cc-title                文章标题
+//       button.cc-url               文章地址，点一下复制
+//       dl.cc-meta                  作者、日期、许可协议，一栏一项
+//       div.cc-actions              分享按钮，最右边是给仓库点 Star 的链接
+//       div.cc-qr                   二维码，点了按钮才加载
+//       svg.cc-mark                 右上角的 © 水印
+//
+// 按钮的行为在 js/main.js 的 init.share。
+
+// 许可协议的写法是一句 markdown。里面有 Creative Commons 的链接时，卡片上只显示协议的简称
+function licenseOf(text) {
+  const html = markdown(text).replace(/^\s*<p>|<\/p>\s*$/g, '');
+  const cc = text.match(/https?:\/\/creativecommons\.org\/licenses\/([a-z-]+)\/(\d+(?:\.\d+)?)[^\s)]*/);
+  if (cc) {
+    return '<a href="' + cc[0] + '" target="_blank" rel="license noopener" title="' + strip_html(html).replace(/"/g, '&quot;') + '">CC ' + cc[1].toUpperCase() + ' ' + cc[2] + '</a>';
+  }
+  return html;
+}
+
 function layoutDiv() {
-  var el = '';
-  var item = [];
-  if (page.references?.length > 0) {
-    item.push('references');
-  }
-  if (theme.article.license?.length > 0) {
-    item.push('license');
-  }
-  if (theme.article.share?.length > 0) {
-    item.push('share');
-  }
-  if (item.length === 0) {
-    return el;
-  }
-  el += '<div class="article-footer reveal fs14">';
-  if (page.references?.length > 0) {
-    function refList() {
-      var el = '';
-      for (let ref of page.references) {
-        el += `
-        <li class="post-title">
-          ${markdown(ref)}
-        </li>
-        `
-      }
-      return el;
-    }
-    el += `
-    <section id="references">
-      <div class="header"><span>${__('meta.references')}</span></div>
-      <div class="body">
-        <ul>${refList()}</ul>
-      </div>
-    </section>
-    `
-  }
+  const proj = page.layout == 'wiki' && page.wiki ? theme.wiki.tree[page.wiki] : null;
 
-  var license = ''
+  var license = '';
   if (page.layout == 'post') {
-    if (theme.article.license && (page.license != false)) {
-      license = markdown(page.license || theme.article.license)
+    if (theme.article.license && page.license != false) {
+      license = licenseOf(page.license || theme.article.license);
     }
   } else if (page.layout == 'wiki' && page.wiki) {
-    let proj = theme.wiki.tree[page.wiki]
     if (page.license != null) {
-      license = markdown(page.license || theme.article.license)
+      license = licenseOf(page.license || theme.article.license);
     } else if (proj?.license != null) {
-      if (proj.license == true) {
-        license = markdown(theme.article.license)
-      } else {
-        license = markdown(proj.license)
-      }
+      license = licenseOf(proj.license == true ? theme.article.license : proj.license);
     }
-  }
-  if (license.length > 0) {
-    el += `
-    <section id="license">
-      <div class="header"><span>${__('meta.license')}</span></div>
-      <div class="body">${license}</div>
-    </section>
-    `
   }
 
-  var showSharePlugin = false
-  if (page.layout == 'post') {
-    showSharePlugin = page.share != false
-  } else if (page.layout == 'wiki' && page.wiki) {
-    let proj = theme.wiki.tree[page.wiki]
-    if (page.share != null) {
-      showSharePlugin = page.share == true
-    } else if (proj != null) {
-      showSharePlugin = proj.share == true
+  var share = [];
+  if (theme.article.share?.length > 0) {
+    var showShare = false;
+    if (page.layout == 'post') {
+      showShare = page.share != false;
+    } else if (page.layout == 'wiki' && page.wiki) {
+      showShare = page.share != null ? page.share == true : proj?.share == true;
+    }
+    if (showShare) {
+      share = theme.article.share.filter(item => ['wechat', 'weibo', 'email', 'link', 'print', 'source'].includes(item));
     }
   }
-  if (theme.article.share && showSharePlugin) {
-    function socialButtons() {
-      var el = ''
-      theme.article.share.forEach((item, i) => {
-        if (['wechat', 'weibo', 'email', 'link', 'print', 'source'].includes(item)) {
-          el += '<a class="social share-item ' + item + '"';
-          if (item == 'weibo') {
-            el += ' target="_blank" rel="external nofollow noopener noreferrer"';
+
+  const hasReferences = page.references?.length > 0;
+  const hasCard = license.length > 0 || share.length > 0;
+  if (!hasReferences && !hasCard) {
+    return '';
+  }
+
+  var el = '<div class="article-footer">';
+
+  if (hasReferences) {
+    el += '<section class="references" id="references">';
+    el += '<div class="header">' + __('meta.references') + '</div>';
+    el += '<ul>';
+    for (let ref of page.references) {
+      el += '<li>' + markdown(ref) + '</li>';
+    }
+    el += '</ul>';
+    el += '</section>';
+  }
+
+  if (hasCard) {
+    const title = page.title || page.seo_title || config.title;
+    const fullTitle = page.seo_title || (page.title ? page.title + ' - ' + config.title : config.title);
+    const copied = __('message.copied');
+    var shown = page.permalink;
+    try { shown = decodeURI(page.permalink); } catch (e) {}
+
+    el += '<section class="copyright-card">';
+    el += '<div class="cc-title">' + title + '</div>';
+    el += '<button type="button" class="cc-url" data-copy="' + page.permalink + '" data-toast="' + copied + '" title="' + __('share.link') + '">' + shown + '</button>';
+
+    el += '<dl class="cc-meta">';
+    if (config.author) {
+      el += '<div><dt>' + __('meta.author') + '</dt><dd>' + config.author + '</dd></div>';
+    }
+    if (page.layout == 'post') {
+      el += '<div><dt>' + __('meta.created') + '</dt><dd><time datetime="' + date_xml(page.date) + '">' + date(page.date, config.date_format) + '</time></dd></div>';
+    }
+    if (page.layout != 'post' || date(page.updated, 'YYYY-MM-DD') !== date(page.date, 'YYYY-MM-DD')) {
+      el += '<div><dt>' + __('meta.updated') + '</dt><dd><time datetime="' + date_xml(page.updated) + '">' + date(page.updated, config.date_format) + '</time></dd></div>';
+    }
+    if (license.length > 0) {
+      el += '<div><dt>' + __('meta.license') + '</dt><dd>' + license + '</dd></div>';
+    }
+    el += '</dl>';
+
+    if (share.length > 0 || theme.article.star) {
+      el += '<div class="cc-actions dis-select">';
+      for (let item of share) {
+        const label = __('share.' + item);
+        const attrs = 'class="cc-btn" title="' + label + '" aria-label="' + label + '"';
+        if (item == 'wechat') {
+          el += '<button type="button" ' + attrs + ' data-qr>' + icon('qr-code') + '</button>';
+        } else if (item == 'weibo') {
+          var url = 'https://service.weibo.com/share/share.php?url=' + encodeURIComponent(page.permalink);
+          url += '&title=' + encodeURIComponent(fullTitle);
+          if (page.layout == 'post' && page.cover && page.cover.includes('/')) {
+            url += '&pics=' + encodeURIComponent(page.cover);
           }
-          if (item == 'wechat') {
-            el += ' onclick="util.toggle(&quot;qrcode-wechat&quot)"';
-          } else if (item == 'weibo') {
-            el += ' href="https://service.weibo.com/share/share.php?url=' + page.permalink;
-            el += '&title=' + (page.seo_title || (page.title + ' - ' + config.title));
-            if (page.layout == 'post' && page.cover) {
-              el += '&pics=' + page.cover;
-            } else if (page.layout == 'wiki' && page.logo && page.logo.src) {
-              el += '&pics=' + page.logo.src;
-            }
-            el += '&summary=' + truncate(page.description || strip_html(page.excerpt || page.content), {length: 120});
-            el += '"';
-          } else if (item == 'email') {
-            el += ' href="mailto:?subject=' + ((page.title + ' - ' + config.title) || page.seo_title) + '&amp;'
-            el += 'body=' + page.permalink + '"';
-          } else if (item == 'link') {
-            el += ' onclick="util.copy(&quot;copy-link&quot;, &quot;' + __('message.copied') + '&quot;)"';
-          } else if (item == 'print') {
-            el += ' onclick="window.print()"';
-          } else if (item == 'source') {
-            if (page.source) {
-              el += ' href="' + theme.article.source_repo + 'source/' + page.source + '"';
-            } else {
-              el += ' href="' + theme.article.source_repo + '"';
-            }
-          }
-          el += '>';
-          if (item == 'wechat') {
-            el += '<img src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/social/b32ef3da1162a.svg"/>';
-          } else if (item == 'weibo') {
-            el += '<img src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/social/80c07e4dbb303.svg"/>';
-          } else if (item == 'email') {
-            el += '<img src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/social/a1b00e20f425d.svg"/>';
-          } else if (item == 'link') {
-            el += '<img src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/social/8411ed322ced6.svg"/>';
-          } else if (item == 'print') {
-            el += '<img src="/img/print.svg" />';
-          } else if (item == 'source') {
-            el += '<img src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.9/social/08a41b181ce68.svg"/>';
-          }
-          el += '</a>';
+          el += '<a ' + attrs + ' href="' + url + '" target="_blank" rel="external nofollow noopener noreferrer">' + icon('weibo') + '</a>';
+        } else if (item == 'email') {
+          el += '<a ' + attrs + ' href="mailto:?subject=' + encodeURIComponent(fullTitle) + '&amp;body=' + encodeURIComponent(page.permalink) + '">' + icon('mail') + '</a>';
+        } else if (item == 'link') {
+          el += '<button type="button" ' + attrs + ' data-copy="' + page.permalink + '" data-toast="' + copied + '">' + icon('link') + '</button>';
+        } else if (item == 'print') {
+          el += '<button type="button" ' + attrs + ' onclick="window.print()">' + icon('printer') + '</button>';
+        } else if (item == 'source') {
+          el += '<a ' + attrs + ' href="' + theme.article.source_repo + (page.source ? 'source/' + page.source : '') + '" target="_blank" rel="noopener">' + icon('code-xml') + '</a>';
         }
-      });
-      return el;
-    }
-    function qrcode() {
-      if (theme.article.share.includes('wechat')) {
-        return `
-        <div class="qrcode" id="qrcode-wechat" style="visibility:hidden;height:0">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${page.permalink}"/>
-        </div>
-        `
-      } else {
-        return ''
       }
+      if (theme.article.star) {
+        // 数字由 init.share 从 GitHub 取回来填上
+        el += '<a class="cc-star" href="' + theme.article.star + '" target="_blank" rel="noopener" title="' + __('meta.star') + '">';
+        el += icon('star') + '<span>Star</span><span class="count"></span>';
+        el += '</a>';
+      }
+      el += '</div>';
     }
-    el += `
-    <section id="share">
-      <div class="header"><span>${__('meta.share')}</span></div>
-      <div class="body">
-        <div class="link"><input class="copy-area" readonly="true" id="copy-link" value="${page.permalink}" /></div>
-        <div class="social-wrap dis-select">${socialButtons()}</div>
-        ${qrcode()}
-      </div>
-    </section>
-    `
-  }
 
-  if (theme.article.star) {
-    el += `
-      <section id="star">
-        <div class="body">
-          <span class="github-button-wrap">
-            <a class="github-button" 
-               href="${theme.article.star}" 
-               data-color-scheme="no-preference: light; light: light; dark: dark;" 
-               data-size="large" 
-               data-show-count="true" 
-               aria-label="Star this site on GitHub">Star</a>
-            <span>${__('meta.star')}</span>
-          </span>
-        </div>
-      </section>
-    `
+    if (share.includes('wechat')) {
+      el += '<div class="cc-qr" hidden><img alt="" data-src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&amp;data=' + encodeURIComponent(page.permalink) + '"></div>';
+    }
+    el += icon('copyright', 'cc-mark');
+    el += '</section>';
   }
 
   el += '</div>';

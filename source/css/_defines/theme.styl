@@ -1,71 +1,84 @@
-$color-background-h = hue($color-background)
-$color-background-s = saturation($color-background)
-$color-background-l = lightness($color-background)
-
-$color-block-h = hue($color-block)
-$color-block-s = saturation($color-block)
-$color-block-l = lightness($color-block)
-
-$color-code-h = hue($color-code)
-$color-code-s = saturation($color-code)
-$color-code-l = lightness($color-code)
-
-$color-text-h = hue($color-text)
-$color-text-s = saturation($color-text)
-$color-text-l = lightness($color-text)
-
-set_text_dark()
-  --text-p0: hsl($color-text-h, $color-text-s, 0)
-  --text-p1: hsl($color-text-h, $color-text-s, $color-text-l)
-  --text-p2: hsl($color-text-h, $color-text-s, $color-text-l / 0.5 * 0.75)
-  --text-p3: hsl($color-text-h, $color-text-s, $color-text-l / 0.5 * 1.25)
-  --text-p4: hsl($color-text-h, $color-text-s, $color-text-l / 0.5 * 1.5)
-  --text-meta: hsl($color-text-h, $color-text-s, $color-text-l / 0.5 * 2)
-  --text-code: hsl($color-code-h, $color-code-s, $color-code-l * 1)
-
-set_text_light()
-  --text-p0: hsl($color-text-h, $color-text-s, 100)
-  --text-p1: hsl($color-text-h, $color-text-s, 100 - $color-text-l / 0.5 * 0.5)
-  --text-p2: hsl($color-text-h, $color-text-s, 100 - $color-text-l / 0.5 * 0.75)
-  --text-p3: hsl($color-text-h, $color-text-s, 100 - $color-text-l / 0.5 * 1.2)
-  --text-p4: hsl($color-text-h, $color-text-s, 100 - $color-text-l / 0.5 * 1.4)
-  --text-meta: hsl($color-text-h, $color-text-s, 100 - $color-text-l / 0.5 * 1.75)
-  --text-code: hsl($color-code-h, $color-code-s, $color-code-l * 1.25)
+// 颜色。整站只有三类：
+//
+//   中性色   背景、文字和线，就是下面这组变量
+//   accent   跟着文章走。每篇文章由封面定一个色相 --accent-h（scripts/helpers/cover.js），
+//            其余几个颜色都由色相算出来。只出现在主栏
+//   彩虹线   侧栏搜索框下面那一条，是站点自己的点缀，见 widgets/search.styl
+//
+// 深色模式有三种开法（主题配置 style.darkmode）：auto 跟系统，always 一直开，
+// switch 由 <html> 上的 .global-darkmode 决定。组件里的深色样式用 func.styl 的 +dark() 写。
 
 :root
-  --site-bg: hsl($color-background-h, $color-background-s, $color-background-l)
-  --card: hsl($color-block-h, $color-block-s, 100)
-  --block: hsl($color-block-h, $color-block-s, 95)
-  --block-border: hsl($color-block-h, $color-block-s, 90)
-  --block-hover: hsl($color-block-h, $color-block-s, 92)
-  set_text_dark()
-  --theme-link: $color-link
+  --site-bg: hsl(212, 16%, 98%)
+  --card: #fff
+  --block: hsl(216, 14%, 95.5%)
+  --block-hover: hsl(216, 14%, 92.5%)
+  // 发丝线：卡片的边、分隔线。半透明，压在白卡片上和压在页面顶部的色晕上都看得见
+  --block-border: hsla(220, 25%, 25%, .13)
+  --text-p0: hsl(220, 16%, 8%) // 标题
+  --text-p1: hsl(220, 10%, 18%) // 正文
+  --text-p2: hsl(220, 6%, 33%) // 次要文字
+  --text-p3: hsl(220, 5%, 47%) // 说明、日期
+  --text-p4: hsl(220, 5%, 58%)
+  --text-meta: hsl(220, 8%, 78%) // 滚动条、装饰
+  --accent-h: $accent-hue
+  color-scheme: light
   @media print
     --site-bg: white
 
 set_darkmode()
-  --site-bg: hsl($color-background-h, $color-background-s * 0.5, (100 - $color-background-l) * 2 + 8)
-  --card: hsl($color-block-h, $color-block-s * 1.2, 24)
-  --block: hsl($color-block-h, $color-block-s, 16)
-  --block-border: hsl($color-block-h, $color-block-s, 24)
-  --block-hover: hsl($color-block-h, $color-block-s, 20)
-  set_text_light()
+  --site-bg: hsl(222, 14%, 8%)
+  --card: hsl(222, 12%, 11.5%)
+  --block: hsl(222, 10%, 14.5%)
+  --block-hover: hsl(222, 10%, 18%)
+  --block-border: hsla(220, 30%, 85%, .13)
+  --text-p0: hsl(0, 0%, 97%)
+  --text-p1: hsl(220, 8%, 86%)
+  --text-p2: hsl(220, 6%, 72%)
+  --text-p3: hsl(220, 5%, 57%)
+  --text-p4: hsl(220, 5%, 46%)
+  --text-meta: hsl(220, 6%, 30%)
   // 没自定义样式的滚动条（页面本身的、Firefox 里的）和表单控件跟着变深色
   color-scheme: dark
-  @media screen and (max-width: $device-mobile-max)
-    --site-bg: black
+
+// accent。带 .accent-scope 的元素在 style 里写了自己的 --accent-h（文章页的 <body>、列表里的每张卡片），
+// 这组变量要在这些元素上重新算一遍，所以选择器把它们和 :root 写在一起。
+//
+//   --accent            能当文字和线条用的强调色
+//   --accent-ink        悬停时的标题：强调色和标题色之间
+//   --accent-tint       悬停时的卡片底色
+//   --accent-line       悬停时的卡片边线
+//   --accent-soft       很淡的一层底色（链接悬停、选中）
+//   --accent-underline  正文链接的下划线
+//   --wash              页面顶部色晕的颜色，见 _layouts/wash.styl
+:root, .accent-scope
+  --accent: unquote('oklch(.56 .15 var(--accent-h))')
+  --accent-ink: unquote('color-mix(in oklch, var(--accent) 70%, var(--text-p0))')
+  --accent-tint: unquote('color-mix(in oklch, var(--accent) 9%, var(--card))')
+  --accent-line: unquote('color-mix(in oklch, var(--accent) 35%, var(--block-border))')
+  --accent-soft: unquote('color-mix(in oklch, var(--accent) 13%, transparent)')
+  --accent-underline: unquote('color-mix(in oklch, var(--accent) 60%, transparent)')
+  --wash: unquote('oklch(.7 .12 var(--accent-h))')
+
+// 深色下 accent 要亮一些才看得清，其余几个是用它算的，会跟着变
+set_darkmode_accent()
+  --accent: unquote('oklch(.8 .11 var(--accent-h))')
 
 if hexo-config('style.darkmode') == 'auto'
-  // 系统的dark模式
   @media (prefers-color-scheme: dark)
     :root
       set_darkmode()
-
+    :root, .accent-scope
+      set_darkmode_accent()
 
 if hexo-config('style.darkmode') == 'always'
   :root
     set_darkmode()
+  :root, .accent-scope
+    set_darkmode_accent()
 
 if hexo-config('style.darkmode') == 'switch'
   .global-darkmode
     set_darkmode()
+  .global-darkmode, .global-darkmode .accent-scope
+    set_darkmode_accent()

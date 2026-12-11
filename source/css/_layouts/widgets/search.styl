@@ -2,6 +2,23 @@
   margin-top: 1rem
   margin-bottom: 0
 
+// 搜索框下面的彩线，全站唯一的彩色点缀。六个颜色首尾相接，排成两倍宽的一条，匀速往一边流。
+// 每个颜色有两套写法：
+//   $line-rainbow  彩虹，写的是 亮度 色度 色相。没有自己强调色的页面（首页、列表、独立页面）用
+//   $line-accent   收拢到强调色附近，写的是 亮度 色度 相对 --accent-h 的色相偏移。文章页和文档页用
+// --line-t 是从彩虹收拢了几成（0 彩虹，1 收拢），--line-h 是收拢到哪个色相。
+// 两个都注册成了数字，所以能过渡：每个颜色的色相沿色环上近的一边转过去，中途不发灰。
+// 进页面时从上一页的状态过渡过来，起点 --line-from-t / --line-from-h 和流动的相位 --line-delay
+// 由 layout.ejs 里 <body> 开头的脚本写在 <html> 上。
+$line-rainbow = (.877 .149 201.2) (.889 .177 169) (.926 .203 117.4) (.837 .168 82.4) (.691 .295 335.5) (.621 .298 314)
+$line-accent = (.82 .19 40) (.76 .21 13) (.7 .23 -13) (.64 .26 -40) (.7 .23 -13) (.76 .21 13)
+$line-period = 10s // layout.ejs 里的脚本按同一个周期算相位
+
+@css {
+  @property --line-t { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --line-h { syntax: '<number>'; inherits: true; initial-value: 0; }
+}
+
 .search-wrapper
   width: 100%
   >.search-form
@@ -10,8 +27,22 @@
     display: flex
     flex-direction: row
     align-items: center
-    transition: 0.38s ease-out
     z-index: 0
+    --line-t: 0
+    // 彩虹不看 --line-h；从文章页回来时让它停在上一页的色相上，免得一边散开一边转
+    --line-h: var(--line-from-h, 0)
+    transition: unquote('--line-t 1.4s ease-in-out .3s, --line-h 1.4s ease-in-out .3s')
+    for $r, $i in $line-rainbow
+      --line-{$i + 1}: 'oklch(%s %s %s)' % ($r[0] $r[1] $r[2])
+    // 收拢要用 mod() 算角度差，不认它的旧浏览器就一直是上面的彩虹
+    @supports (line-height: mod(3, 2))
+      for $r, $i in $line-rainbow
+        $a = $line-accent[$i]
+        $dl = round($a[0] - $r[0], 3)
+        $dc = round($a[1] - $r[1], 3)
+        $dh = round($a[2] - $r[2] + 180, 1)
+        // 色相：从彩虹的色相出发，往「强调色 + 偏移」走，mod 那一段是色环上近的一边的角度差
+        --line-{$i + 1}: 'oklch(calc(%s + %s * var(--line-t)) calc(%s + %s * var(--line-t)) calc(%s + (mod(var(--line-h) + %s, 360) - 180) * var(--line-t)))' % ($r[0] $dl $r[1] $dc $r[2] $dh)
     &:after
       content: ''
       position absolute
@@ -20,17 +51,10 @@
       bottom: 0
       height: 2px
       border-radius: 4px
-      background: convert(hexo-config('style.gradient.search'))
+      background: linear-gradient(to right, var(--line-1), var(--line-2), var(--line-3), var(--line-4), var(--line-5), var(--line-6), var(--line-1))
       background-size: 200%
-      animation: glow 10s linear infinite
-      @keyframes glow {
-        from {
-          background-position: 0%
-        }
-        to {
-          background-position: 200%
-        }
-      }
+      animation: line-flow $line-period linear infinite
+      animation-delay: var(--line-delay, 0s)
   .search-input
     width: 100%
     padding: 0.5rem 0
@@ -62,11 +86,12 @@
       margin: 1em auto
       &:hover
         .search-result-title
-          color: $color-hover
+          color: var(--text-p0)
     .search-result-title
       color: var(--text-p1)
-      font-weight: 700
-      line-height: 1.2
+      font-weight: 600
+      line-height: 1.3
+      transition: color .2s $ease
 
     .search-result-content
       overflow: hidden
@@ -82,9 +107,9 @@
       -webkit-line-clamp: 3
 
     .search-keyword
-      border-bottom: 1px dashed $color-hover
-      color: $color-hover
-      font-weight: bold
+      border-bottom: 1px solid currentColor
+      color: var(--text-p0)
+      font-weight: 600
 
 
 
@@ -92,18 +117,56 @@
   .search-no-result
     display: block
 
+@keyframes line-flow
+  from
+    background-position: 0%
+  to
+    background-position: 200%
+
+// <body> 带 .accent-scope 的页面（文章、文档）：收拢到这一页的强调色
+.accent-scope .search-wrapper >.search-form
+  --line-t: 1
+  --line-h: var(--accent-h)
+
+// 进页面第一帧的取值，上面的 transition 从这里走到正常取值。
+// 没有上一页（或者没开脚本）时从彩虹开始；要排在正常取值后面才压得过它们
+@css {
+  @starting-style {
+    .search-wrapper > .search-form,
+    .accent-scope .search-wrapper > .search-form { --line-t: var(--line-from-t, 0); }
+    .accent-scope .search-wrapper > .search-form { --line-h: var(--line-from-h, var(--accent-h)); }
+  }
+}
+
+// 搜索框吸在侧栏顶上。侧栏的组件滚动起来之后才给它垫一层半透明的底，平时让页面顶部的色晕透过来。
+// .scrolled 由 main.js 的 init.sticky 加在 .widgets 上
 .widget-wrapper
   .search-form
     top: 0
-    background: var(--site-bg)
+    &:before
+      content: ''
+      position: absolute
+      top: 0
+      right: 0
+      bottom: 0
+      left: 0
+      z-index: -1
+      background: unquote('color-mix(in srgb, var(--site-bg) 85%, transparent)')
+      backdrop-filter: blur(12px)
+      -webkit-backdrop-filter: blur(12px)
+      opacity: 0
+      transition: opacity .2s $ease
+.widgets.scrolled .widget-wrapper .search-form:before
+  opacity: 1
+.widget-wrapper
   .search-input
     padding-left: 1.5rem
   .search-icon 
     position: absolute
-    margin-left: 0.25rem
+    margin-left: 0.125rem
     left: 0
     pointer-events: none
-    color: var(--text-p2)
+    color: var(--text-p3)
     
   #search-result,.search-no-result
     margin-top: 1rem

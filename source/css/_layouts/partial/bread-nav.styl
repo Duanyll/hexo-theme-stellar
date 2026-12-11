@@ -2,37 +2,29 @@
 .bread-nav
   padding: 0.25rem 1rem 0
   color: var(--text-p3)
-  font-weight: 500
   display: flex
   justify-content: space-between
   div#breadcrumb
     display: flex
+    flex-wrap: wrap
     align-items: center
     flex-direction: row
-    &:not([style]) a
-      color: var(--theme-link)
-    &[style] a
-      color: inherit
-    span.sep
+    a
       color: var(--text-p3)
-    a.cap:hover
-      color: $color-hover
+      transition: color .2s $ease
+      &:hover
+        color: var(--text-p0)
+    span.sep
+      color: var(--text-meta)
   div#post-meta
     margin-top: 2px
-    span+span
-      margin-left: 8px
-      visibility: hidden
-  &:hover
-    div#post-meta
-      span+span
-        visibility: visible
 
 .bread-nav .ghrepo
   font-size: $fs-13
   display: flex
   flex-direction: column
   align-items: flex-start
-  border-left: 1px solid var(--text-meta)
+  border-left: 1px solid var(--block-border)
   padding-left: 8px
   a  
     display: flex
@@ -46,6 +38,6 @@
     span 
       margin-left: 4px
     &:hover
-      color: var(--theme-link)
+      color: var(--text-p0)
   a+a   
     margin-top: 8px

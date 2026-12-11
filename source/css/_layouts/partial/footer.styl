@@ -3,8 +3,9 @@
   color: var(--text-p3)
   a
     color: var(--text-p3)
+    transition: color .2s $ease
     &:hover
-      color: $color-hover
+      color: var(--text-p0)
 
 .page-footer .sitemap
   margin: .5rem 0 2rem
@@ -37,4 +38,5 @@
     line-height: 1.5
   a:not([class])
     text-decoration: underline
+    text-underline-offset: 3px
     font-weight: 500

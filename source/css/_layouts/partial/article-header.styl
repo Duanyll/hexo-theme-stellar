@@ -1,0 +1,76 @@
+// 文章头部，结构见 layout/_partial/main/article/article_header.ejs
+
+.article-header
+  margin-bottom: 1.75rem
+  // 和正文之间一条短线
+  &:after
+    content: ''
+    display: block
+    width: 30%
+    height: 1px
+    margin-top: 1.5rem
+    background: var(--block-border)
+
+// 封面。下面垫一层它自己模糊之后的影子，像是透出来的光
+.article-header .article-hero
+  position: relative
+  margin-bottom: 1.375rem
+  >.cover-art:not(.hero-glow)
+    position: relative
+    z-index: 1
+    width: 100%
+    aspect-ratio: 21 / 8
+    border-radius: 16px
+    @media screen and (max-width: $device-mobile)
+      border-radius: $border-card
+  // 自己选的图片多留一点高度
+  &.photo >img.cover-art
+    aspect-ratio: 2 / 1
+  .hero-glow
+    position: absolute
+    top: 18px
+    right: 4px
+    bottom: -10px
+    left: 4px
+    border-radius: 24px
+    background-size: cover
+    background-position: center
+    filter: blur(24px)
+    opacity: .55
+  @media print
+    display: none
+
++dark()
+  .article-header .article-hero .hero-glow
+    opacity: .4
+
+.article-header .article-meta
+  display: flex
+  flex-wrap: wrap
+  gap: 4px 18px
+  font-size: $fs-13
+  line-height: 1.6
+  color: var(--text-p2)
+  >span
+    display: inline-flex
+    align-items: center
+    gap: 6px
+  svg.ico
+    color: var(--text-p3)
+
+.article-header h1.article-title
+  margin: .875rem 0 .625rem
+
+.article-header .article-desc
+  margin: 0
+  font-size: $fs-15
+  line-height: 1.6
+  color: var(--text-p2)
+
+.article-header .article-tags
+  margin-top: .875rem
+
+// 正文一上来就是标题时，不要再叠上标题自己的上边距
+.md-text.content .article-header
+  &+h2, &+h3
+    margin-top: 0

@@ -5,15 +5,14 @@
     color: var(--text-p2)
     background: var(--card)
     border-radius: $border-block
-    box-shadow: $boxshadow-card
-    trans2 box-shadow transform
+    border: 1px solid var(--block-border)
+    transition: border-color .2s $ease
     >div+div
       margin-top: 0.5rem
     span
       color: var(--text-p2)
     &:hover
-      box-shadow: $boxshadow-card-float
-      transform: translateY(-1px)
+      border-color: var(--text-meta)
     svg
       margin-right: 4px
     .flex-row

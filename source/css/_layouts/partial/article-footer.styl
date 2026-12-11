@@ -1,56 +1,156 @@
+// 文章末尾，结构见 layout/_partial/main/article/article_footer.ejs
+
 .md-text .article-footer
   margin-top: 4rem
-  padding: 1rem
-  background: var(--block)
-  border-radius: $border-block
-  border: 1px solid var(--block-border)
   &:empty
     display: none
-  .header
-    font-weight: 500
-    color: var(--text-p2)
-    font-size: $fs-h4
-  .body
-    input.copy-area
-      margin: 0.75rem 0
-      padding: 0
-      width: 100%
-    p
-      color: var(--text-p2)
-      margin: 0.5em 0
-      a
-        font-weight: unset
+  .references
+    margin-bottom: 1.5rem
+    .header
+      font-size: $fs-12
+      font-weight: 500
+      letter-spacing: .04em
+      color: var(--text-p3)
     ul
-      margin: 0
-      overflow: hidden
-    .post-title
-      margin: 0.5rem 0
-      line-height: 1.2
+      margin: .5rem 0 0
+    li
+      font-size: $fs-14
+      line-height: 1.5
       word-break: break-all
-    .github-button-wrap
-      display: flex
-      gap: 0.5rem
-  section+section
-    margin-top: 1rem
-    padding-top: 1rem
-    border-top: 1px solid var(--block-border)
+      p
+        margin: .25rem 0
 
-.md-text .article-footer .social-wrap
-  grid-gap: 0.5rem 1rem
-  margin: 0
-
-.md-text .article-footer .qrcode
-  width: 128px
-  padding: 4px
-  background: white
-  border-radius: 4px
-  box-shadow: 0 4px 8px 0px rgba(0, 0, 0, 0.1), 0 0 32px 0px rgba(0, 0, 0, 0.1)
+// 版权和分享的卡片
+.md-text .copyright-card
+  position: relative
+  display: flex
+  flex-direction: column
+  gap: .5rem
+  padding: .875rem 1rem
   overflow: hidden
-  trans1 height
-  img
-    object-fit: contain
+  border: 1px solid var(--block-border)
+  border-radius: $border-card
+  background: var(--card)
+  line-height: 1.5
 
-.md-text .article-footer .qrcode.display
-  margin: 2rem auto 1rem
-  height: 128px !important
-  visibility: visible !important
+  .cc-title
+    padding-right: 5rem
+    font-weight: 500
+    color: var(--text-p0)
+    txt-ellipsis()
+
+  // 文章地址，点一下复制
+  .cc-url
+    align-self: flex-start
+    max-width: unquote('calc(100% - 5rem)')
+    margin-top: -.375rem
+    padding: 0
+    background: none
+    font-family: inherit
+    font-size: $fs-13
+    font-weight: 400
+    text-align: left
+    color: var(--text-p3)
+    txt-ellipsis()
+    user-select: text
+    -webkit-user-select: text
+    transition: color .2s $ease
+    &:hover
+      color: var(--accent-ink)
+
+  .cc-meta
+    display: flex
+    flex-wrap: wrap
+    gap: .5rem 1.75rem
+    margin: .25rem 0
+    >div
+      display: flex
+      flex-direction: column
+      gap: 1px
+    dt
+      font-size: $fs-12
+      color: var(--text-p3)
+    dd
+      margin: 0
+      font-size: $fs-14
+      color: var(--text-p1)
+    a
+      color: inherit
+      text-decoration: underline
+      text-decoration-color: var(--accent-underline)
+      text-underline-offset: 3px
+      &:hover
+        color: var(--accent-ink)
+
+  .cc-actions
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: .5rem
+
+  // 圆形的分享按钮
+  .cc-btn
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 2rem
+    height: 2rem
+    padding: 0
+    border-radius: 999px
+    background: var(--block)
+    color: var(--text-p2)
+    font-size: 1rem
+    transition: color .2s $ease, background-color .2s $ease
+    &:hover
+      background: var(--accent-soft)
+      color: var(--accent-ink)
+
+  // 给仓库点 Star
+  .cc-star
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    height: 2rem
+    margin-left: auto
+    padding: 0 .875rem
+    box-sizing: border-box
+    border: 1px solid var(--block-border)
+    border-radius: 999px
+    font-size: $fs-13
+    font-weight: 500
+    color: var(--text-p1)
+    transition: color .2s $ease, border-color .2s $ease, background-color .2s $ease
+    .count
+      color: var(--text-p3)
+      &:empty
+        display: none
+    &:hover
+      color: var(--accent-ink)
+      border-color: var(--accent-line)
+      background: var(--accent-tint)
+
+  .cc-qr
+    align-self: flex-start
+    padding: 6px
+    border: 1px solid var(--block-border)
+    border-radius: 8px
+    background: white
+    line-height: 0
+    &[hidden]
+      display: none
+    img
+      width: 128px
+      height: 128px
+      border-radius: 0
+
+  // 右上角的 © 水印
+  .cc-mark
+    position: absolute
+    top: .75rem
+    right: .75rem
+    width: 4.5rem
+    height: 4.5rem
+    stroke-width: 1.5
+    color: var(--text-p0)
+    opacity: .07
+    pointer-events: none

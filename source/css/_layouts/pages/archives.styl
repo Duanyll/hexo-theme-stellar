@@ -1,45 +1,37 @@
+// 归档、分类、标签三个索引页（layout/archive.ejs、categories.ejs、tags.ejs）
+
+// 归档：一年一组
 .post-list #archive
   padding: 1rem
   .archive-header
-    display: inline-block
+    display: block
+    margin-bottom: .5rem
+    padding-bottom: .5rem
     font-family: $ff-code
-    font-weight: 700
+    font-weight: 600
     line-height: 1.2
-    margin-bottom: .5em
-    position: relative
-    padding: 4px 0
     color: var(--text-p3)
-    &:after
-      content: ""
-      position: absolute
-      height: 4px
-      bottom: 0
-      left: 0
-      right: 0
-      z-index: -1
-      border-radius: 4px
-      background: var(--block-border)
+    border-bottom: 1px solid var(--block-border)
+    transition: color .2s $ease
   a.post
-    display: inline-flex
+    display: flex
     align-items: baseline
-    margin: 0.25rem 0
+    padding: 0.25rem 0
     color: var(--text-p1)
+    transition: color .2s $ease
     &:hover
-      color: $color-hover
+      color: var(--accent-ink)
     time
       font-family: $ff-code
+      font-size: $fs-13
       margin-right: 1em
-      font-weight: 700
       flex-shrink: 0
-      opacity .5
+      color: var(--text-p3)
   &:hover
     .archive-header
-      color: var(--text-p1)
-      &:after
-        background: $color-theme
+      color: var(--text-p0)
 
-
-
+// 分类
 .post-list #cats
   padding: 0
   a.cat
@@ -47,24 +39,22 @@
     &.child
       padding-left: 2rem
     padding: .5em 1rem
-    border-radius: $border-bar
+    border-radius: 8px
     color: var(--text-p2)
     align-items: center
     justify-content: space-between
     font-weight: 500
     font-size: $fs-14
+    transition: color .2s $ease, background-color .2s $ease
     .badge
-      font-weight: 700
       font-family: $ff-code
-      opacity: .5
+      color: var(--text-p3)
       font-size: $fs-12
     &:hover
-      background: var(--block-hover)
+      background: unquote('color-mix(in srgb, var(--text-p0) 5%, transparent)')
       color: var(--text-p0)
-      .badge
-        opacity: 1
-        color: $color-theme
 
+// 标签
 .post-list #tags
   display: flex
   flex-wrap: wrap
@@ -76,19 +66,18 @@
     position: relative
     color: var(--text-p2)
     margin: 4px
-    padding: .5em .75rem
-    border-radius: 4px
-    background: var(--block)
+    padding: .35em .75rem
+    border-radius: 6px
+    border: 1px solid var(--block-border)
+    background: unquote('color-mix(in srgb, var(--card) 70%, transparent)')
     font-size: $fs-13
     font-weight: 500
+    transition: color .2s $ease, border-color .2s $ease
     &:before
       content: "#"
       margin-left: -2px
       margin-right: 2px
       opacity: .4
     &:hover
-      &:before
-        color $color-theme
-        opacity: 1
-      color: var(--text-p0)
-      background: var(--block-hover)
+      color: var(--accent-ink)
+      border-color: var(--accent-line)

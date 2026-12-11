@@ -97,3 +97,25 @@ hover-block($v, $h, $br = 4px)
   trans2 color background
   &:hover
     background: var(--block-hover)
+
+// 深色模式下才生效的样式，三种开法见 theme.styl。写在最外层，里面放选择器：
+//
+//   +dark()
+//     .foo
+//       opacity: .5
+dark()
+  if hexo-config('style.darkmode') == 'auto'
+    @media (prefers-color-scheme: dark)
+      {block}
+  if hexo-config('style.darkmode') == 'always'
+    {block}
+  if hexo-config('style.darkmode') == 'switch'
+    .global-darkmode
+      {block}
+
+// 最多显示几行，多出来的用省略号截断
+line-clamp($lines)
+  display: -webkit-box
+  -webkit-box-orient: vertical
+  -webkit-line-clamp: $lines
+  overflow: hidden
