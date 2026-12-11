@@ -138,7 +138,8 @@ h1.article-title
 
 .md-text 
   p:not([class]), li:not([class])
-    a:not([class]), a.uri
+    // 排除代码块：列表里的代码块行首也有空的 <a>，行号画在那里
+    a:not([class]):not(pre a), a.uri
       position: relative
       padding: 2px 0
       text-decoration: none
