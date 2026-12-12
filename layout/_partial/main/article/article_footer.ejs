@@ -9,7 +9,7 @@
 //       dl.cc-meta                  作者、日期、许可协议、参与写作的 AI，一栏一项
 //       div.cc-actions              分享按钮，最右边是给仓库点 Star 的链接
 //       div.cc-qr                   二维码，点了按钮才加载
-//       svg.cc-mark                 右上角的 © 水印
+//       .cc-mark                    右上角的水印
 //
 // 按钮的行为在 js/main.js 的 init.share。
 
@@ -23,21 +23,34 @@ function licenseOf(text) {
   return html;
 }
 
+// 水印：用的是站点默认的 Creative Commons 协议时，画出它的几个圈（CC、BY、SA……），返回图标名；
+// 页面或项目自己写了协议，或者没有协议，返回 null，画 ©
+function circlesOf(text) {
+  const cc = text && text === theme.article.license && text.match(/creativecommons\.org\/licenses\/([a-z-]+)\//);
+  const parts = cc ? cc[1].split('-') : [];
+  if (parts.length > 0 && parts.every(part => ['by', 'sa', 'nc', 'nd'].includes(part))) {
+    return ['cc'].concat(parts.map(part => 'cc-' + part));
+  }
+  return null;
+}
+
 function layoutDiv() {
   const proj = page.layout == 'wiki' && page.wiki ? theme.wiki.tree[page.wiki] : null;
 
-  var license = '';
+  var licenseText = '';
   if (page.layout == 'post') {
     if (theme.article.license && page.license != false) {
-      license = licenseOf(page.license || theme.article.license);
+      licenseText = page.license || theme.article.license;
     }
   } else if (page.layout == 'wiki' && page.wiki) {
     if (page.license != null) {
-      license = licenseOf(page.license || theme.article.license);
+      licenseText = page.license || theme.article.license;
     } else if (proj?.license != null) {
-      license = licenseOf(proj.license == true ? theme.article.license : proj.license);
+      licenseText = proj.license == true ? theme.article.license : proj.license;
     }
   }
+  const license = licenseText ? licenseOf(licenseText) : '';
+  const author = page.author || config.author;
 
   var share = [];
   if (theme.article.share?.length > 0) {
@@ -81,13 +94,15 @@ function layoutDiv() {
     var shown = page.permalink;
     try { shown = decodeURI(page.permalink); } catch (e) {}
 
-    el += '<section class="copyright-card">';
+    const circles = circlesOf(licenseText);
+    // 圈的个数给样式表算水印的宽度，标题要让开它
+    el += '<section class="copyright-card"' + (circles ? ' style="--marks:' + circles.length + '"' : '') + '>';
     el += '<div class="cc-title">' + title + '</div>';
     el += '<button type="button" class="cc-url" data-copy="' + page.permalink + '" data-toast="' + copied + '" title="' + __('share.link') + '">' + shown + '</button>';
 
     el += '<dl class="cc-meta">';
-    if (config.author) {
-      el += '<div><dt>' + __('meta.author') + '</dt><dd>' + config.author + '</dd></div>';
+    if (author) {
+      el += '<div><dt>' + __('meta.author') + '</dt><dd>' + escape_html(String(author)) + '</dd></div>';
     }
     if (page.layout == 'post') {
       el += '<div><dt>' + __('meta.created') + '</dt><dd><time datetime="' + date_xml(page.date) + '">' + date(page.date, config.date_format) + '</time></dd></div>';
@@ -140,7 +155,11 @@ function layoutDiv() {
     if (share.includes('wechat')) {
       el += '<div class="cc-qr" hidden><img alt="" data-src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&amp;data=' + encodeURIComponent(page.permalink) + '"></div>';
     }
-    el += icon('copyright', 'cc-mark');
+    if (circles) {
+      el += '<div class="cc-mark cc-circles">' + circles.map(name => icon(name)).join('') + '</div>';
+    } else {
+      el += icon('copyright', 'cc-mark');
+    }
     el += '</section>';
   }
 

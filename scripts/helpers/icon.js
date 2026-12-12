@@ -19,7 +19,8 @@ hexo.extend.helper.register('icon', function(name, cls) {
   const paint = item.fill
     ? 'fill="currentColor"'
     : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-  return `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" ${paint} aria-hidden="true">${item.body}</svg>`;
+  // 不是 24×24 画的图标（比如 Creative Commons 的官方图标）在 icons.json 里自带 viewBox
+  return `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="${item.viewBox || '0 0 24 24'}" ${paint} aria-hidden="true">${item.body}</svg>`;
 });
 
 // 横线和箭头尖分开画，悬停时横线从 0 展开、箭头尖右移

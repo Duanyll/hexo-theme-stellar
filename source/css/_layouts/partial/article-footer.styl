@@ -21,7 +21,13 @@
         margin: .25rem 0
 
 // 版权和分享的卡片
+$cc-circle = 1.75rem
+$cc-gap = .25rem
 .md-text .copyright-card
+  // 右上角水印的宽度，标题和地址要让开它：© 是一个大图标，协议的圈按 --marks 的个数排成一行
+  --mark-w: 4.5rem
+  &:has(.cc-circles)
+    --mark-w: 'calc(var(--marks) * %s + (var(--marks) - 1) * %s)' % ($cc-circle $cc-gap)
   position: relative
   display: flex
   flex-direction: column
@@ -34,7 +40,7 @@
   line-height: 1.5
 
   .cc-title
-    padding-right: 5rem
+    padding-right: unquote('calc(var(--mark-w) + .5rem)')
     font-weight: 500
     color: var(--text-p0)
     txt-ellipsis()
@@ -42,7 +48,7 @@
   // 文章地址，点一下复制
   .cc-url
     align-self: flex-start
-    max-width: unquote('calc(100% - 5rem)')
+    max-width: unquote('calc(100% - var(--mark-w) - .5rem)')
     margin-top: -.375rem
     padding: 0
     background: none
@@ -145,14 +151,27 @@
       height: 128px
       border-radius: 0
 
-  // 右上角的 © 水印
+  // 右上角的水印
   .cc-mark
     position: absolute
     top: .75rem
     right: .75rem
-    width: 4.5rem
-    height: 4.5rem
-    stroke-width: 1.5
     color: var(--text-p0)
     opacity: .07
     pointer-events: none
+  svg.cc-mark
+    width: var(--mark-w)
+    height: var(--mark-w)
+    stroke-width: 1.5
+  // 圈比 © 小，和标题那一行对齐，颜色也就不用那么淡
+  .cc-circles
+    top: .75rem
+    right: .875rem
+    display: flex
+    gap: $cc-gap
+    opacity: .14
+    svg
+      width: $cc-circle
+      height: $cc-circle
+  &:has(.cc-circles) .cc-url
+    max-width: 100%
