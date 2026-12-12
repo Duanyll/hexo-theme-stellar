@@ -5,7 +5,7 @@
 //
 // 以及 pandoc/filters/gallery.lua 的多图并排：
 //
-//   div.gallery > img ...
+//   div.gallery > div.gallery-track > img ...
 
 .md-text figure
   margin: 1rem 0
@@ -19,15 +19,48 @@
       margin: 0
       font-size: inherit
 
-// 横向排开，总宽度超出时左右滑动
+// 多图并排：横向排开，总宽度超出时左右滑动，滚动的是 .gallery-track。
+// 哪边还有内容，哪边就渐隐，并浮出一个翻页按钮，不然看不出来这一行能滚。
+// 两边还有没有内容由 js/main.js 的 init.gallery 标在 .gallery 上（.can-prev / .can-next），按钮也是它加的。
+@css {
+  @property --gallery-fade-prev { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @property --gallery-fade-next { syntax: '<length>'; inherits: false; initial-value: 0px; }
+}
+
+// 滚动区和两个按钮叠在同一格里，按钮相对滚动区垂直居中，不受通栏的内边距影响
 .md-text .gallery
+  display: grid
+  grid-template-columns: minmax(0, 1fr)
+  margin: var(--gap-p) 0
+  --gallery-fade: 3rem // 渐隐的宽度
+  @media screen and (max-width: $device-mobile-max)
+    --gallery-fade: 2rem
+  >*
+    grid-area: 1 / 1
+  &.can-prev>.gallery-track
+    --gallery-fade-prev: var(--gallery-fade)
+  &.can-next>.gallery-track
+    --gallery-fade-next: var(--gallery-fade)
+
+.md-text .gallery-track
   display: flex
   gap: 8px
-  margin: var(--gap-p) 0
   overflow-x: auto
   justify-content: safe center
-  scroll-snap-type: x proximity
-  scrollbar-codeblock(convert(hexo-config('style.codeblock.scrollbar')))
+  // 吸附由 init.gallery 在图片都加载完之后打开，原因写在那边
+  &.snap
+    scroll-snap-type: x proximity
+  // 不画滚动条：悬停才出现的滚动条起不到提示作用，位置看两边的渐隐
+  scrollbar-width: none
+  &::-webkit-scrollbar
+    display: none
+  $fade = unquote('linear-gradient(to right, transparent, #000 var(--gallery-fade-prev, 0px), #000 calc(100% - var(--gallery-fade-next, 0px)), transparent)')
+  -webkit-mask-image: $fade
+  mask-image: $fade
+  transition: unquote('--gallery-fade-prev .25s ease, --gallery-fade-next .25s ease')
+  @media print
+    -webkit-mask-image: none
+    mask-image: none
   img
     flex: none
     width: auto
@@ -36,6 +69,58 @@
     max-height: 60vw
     margin: 0
     scroll-snap-align: center
+
+.md-text .gallery-nav
+  z-index: 1
+  align-self: center
+  display: flex
+  align-items: center
+  justify-content: center
+  box-sizing: border-box
+  width: 2.25rem
+  height: 2.25rem
+  margin: 0 .5rem
+  padding: 0
+  font-size: 1.125rem
+  color: var(--text-p2)
+  background: unquote('color-mix(in srgb, var(--card) 85%, transparent)')
+  backdrop-filter: blur(8px)
+  -webkit-backdrop-filter: blur(8px)
+  border: 1px solid var(--block-border)
+  border-radius: 50%
+  box-shadow: 0 2px 8px hsla(220, 30%, 10%, .12)
+  // 那一边没有内容时不显示。键盘焦点还在上面时先留着，免得焦点跟着按钮一起丢了
+  opacity: 0
+  visibility: hidden
+  transition: opacity .25s $ease, visibility .25s, color .2s $ease, border-color .2s $ease, transform .2s $ease
+  &.prev
+    justify-self: start
+  &.next
+    justify-self: end
+  svg
+    transition: transform .2s $ease
+  @media (hover: hover)
+    &:hover
+      color: var(--text-p0)
+      border-color: var(--accent-line)
+    &.prev:hover svg
+      transform: translateX(-2px)
+    &.next:hover svg
+      transform: translateX(2px)
+  &:active
+    transform: scale(.94)
+  &:focus-visible
+    border-radius: 50%
+  // 触屏上直接用手划，不放按钮挡着图，只留渐隐
+  @media (hover: none)
+    display: none
+  @media print
+    display: none
+.md-text .gallery.can-prev>.gallery-nav.prev,
+.md-text .gallery.can-next>.gallery-nav.next,
+.md-text .gallery-nav:focus-visible
+  opacity: 1
+  visibility: visible
 
 // TikZ 图，来自 pandoc/filters/tikz.lua：figure.tikz > svg
 //

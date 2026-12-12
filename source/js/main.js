@@ -386,6 +386,54 @@ const init = {
     window.addEventListener('resize', request);
     update();
   },
+  // 多图并排（.gallery > .gallery-track，见 css/_layouts/components/figure.styl）一行放不下时可以左右滑动。
+  // 在 .gallery 上标出两边还有没有内容（.can-prev / .can-next），样式据此画渐隐；再加上两个翻页按钮。
+  gallery: () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll('.md-text .gallery').forEach(gallery => {
+      const track = gallery.querySelector(':scope > .gallery-track');
+      if (!track) return;
+
+      const addButton = (name, label, path, direction) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `gallery-nav ${name}`;
+        button.setAttribute('aria-label', label);
+        button.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+        button.addEventListener('click', () => {
+          // 一次翻大半屏，留一点上一屏的内容好接上
+          track.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: reduced.matches ? 'auto' : 'smooth' });
+        });
+        gallery.appendChild(button);
+      };
+      addButton('prev', '向左滚动', 'm15 18-6-6 6-6', -1);
+      addButton('next', '向右滚动', 'm9 18 6-6-6-6', 1);
+
+      const update = () => {
+        // scrollLeft 带小数，另外两个是取整过的，留 2px 的余量
+        const max = track.scrollWidth - track.clientWidth;
+        gallery.classList.toggle('can-prev', track.scrollLeft > 2);
+        gallery.classList.toggle('can-next', track.scrollLeft < max - 2);
+      };
+      track.addEventListener('scroll', update, { passive: true });
+      // 窗口宽度变了、图片加载出来了，内容的宽度都会变。开始观察时也会先回调一次
+      const observer = new ResizeObserver(update);
+      observer.observe(track);
+      const images = [...track.querySelectorAll('img')];
+      images.forEach(img => observer.observe(img));
+
+      // 吸附（.snap）等图片都加载完再开。图片没加载时宽度是 0，几张图挤在这一行中间，
+      // Firefox 会吸附到中间那张上，图片加载出来以后跟着它滚过去，这一行就不是从第一张图开始了
+      const settle = () => {
+        if (images.every(img => img.complete)) track.classList.add('snap');
+      };
+      images.forEach(img => {
+        img.addEventListener('load', settle);
+        img.addEventListener('error', settle);
+      });
+      settle();
+    });
+  },
   relativeDate: (selector) => {
     selector.forEach(item => {
       const $this = item
@@ -435,6 +483,7 @@ init.sticky()
 init.wash()
 init.share()
 init.wide()
+init.gallery()
 init.relativeDate(document.querySelectorAll('#post-meta time'))
 init.registerTabsTag()
 
