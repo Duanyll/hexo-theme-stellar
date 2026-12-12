@@ -32,6 +32,9 @@ meta:
   license: 许可协议
   ai: AI 参与写作
   share: 分享文章
+  post_count:
+    one: '%d 篇文章'
+    other: '%d 篇文章'
   date_suffix:
     just: 刚刚
     min: 分钟前

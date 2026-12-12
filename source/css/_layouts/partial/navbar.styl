@@ -11,6 +11,10 @@
 $nav-bleed = 2rem // 毛玻璃比卡片每边宽出多少，这一段用来淡出
 
 .nav-wrap
+  // 毛玻璃的左边：实心的部分比卡片宽出 --nav-reach，再往外是 --nav-fade 宽的一段淡出。
+  // 列表里有东西探出卡片左边时改这两个变量，让它滚到下面时被整个盖住（归档页的大号年份，pages/archives.styl）
+  --nav-reach: 0rem
+  --nav-fade: $nav-bleed
   position: sticky
   position: -webkit-sticky
   margin-top: -0.5rem
@@ -23,15 +27,15 @@ $nav-bleed = 2rem // 毛玻璃比卡片每边宽出多少，这一段用来淡�
     position: absolute
     top: 0
     bottom: 0
-    left: 1rem - $nav-bleed
+    left: unquote('calc(1rem - var(--nav-reach) - var(--nav-fade))')
     right: 1rem - $nav-bleed
     z-index: -1
     // 里面一层算出这个位置的背景色，外面一层让它透一点，滚到下面的内容还隐约看得见
     background: unquote('color-mix(in srgb, color-mix(in srgb, var(--wash) calc(var(--nav-wash, 0) * var(--wash-opacity) * 100%), var(--site-bg)) 78%, transparent)')
     backdrop-filter: blur(20px)
     -webkit-backdrop-filter: blur(20px)
-    -webkit-mask-image: 'linear-gradient(to right, transparent, #000 %s, #000 calc(100% - %s), transparent)' % ($nav-bleed $nav-bleed)
-    mask-image: 'linear-gradient(to right, transparent, #000 %s, #000 calc(100% - %s), transparent)' % ($nav-bleed $nav-bleed)
+    -webkit-mask-image: 'linear-gradient(to right, transparent, #000 var(--nav-fade), #000 calc(100% - %s), transparent)' % $nav-bleed
+    mask-image: 'linear-gradient(to right, transparent, #000 var(--nav-fade), #000 calc(100% - %s), transparent)' % $nav-bleed
     opacity: 0
     transition: opacity .2s $ease
   &.stuck:before

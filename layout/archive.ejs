@@ -3,41 +3,54 @@ page.robots = 'noindex,follow';
 if (page.menu_id == undefined) {
   page.menu_id = 'post';
 }
+
+// 归档：一年一组，新的在前。样式在 css/_layouts/pages/archives.styl
+//
+//   div.post-list.archive
+//     section.archive-year
+//       h2.year                 垫在列表后面的大号年份
+//       p.count                 这一年有几篇
+//       ul.archive-posts > li
+//         a.accent-scope        一行一篇：日期、标题、箭头。悬停时用这篇文章自己的 accent
+function layout_archive() {
+  const groups = [];
+  site.posts.sort('date', -1).each(post => {
+    const year = date(post.date, 'YYYY');
+    let group = groups[groups.length - 1];
+    if (!group || group.year != year) {
+      group = { year: year, posts: [] };
+      groups.push(group);
+    }
+    group.posts.push(post);
+  });
+
+  var el = '';
+  el += '<div class="post-list archive">';
+  groups.forEach(group => {
+    el += '<section class="archive-year' + scrollreveal() + '">';
+    el += '<h2 class="year">' + group.year + '</h2>';
+    el += '<p class="count">' + _p('meta.post_count', group.posts.length) + '</p>';
+    el += '<ul class="archive-posts">';
+    group.posts.forEach(post => {
+      el += '<li>';
+      el += '<a class="has-arrow accent-scope" style="--accent-h:' + post_look(post).hue + '" href="' + url_for(post.link || post.path) + '">';
+      el += '<time datetime="' + date_xml(post.date) + '">' + date(post.date, 'MM-DD') + '</time>';
+      el += '<span class="title">' + (post.title || post.seo_title || date(post.date, config.date_format)) + '</span>';
+      el += arrow();
+      el += '</a>';
+      el += '</li>';
+    });
+    el += '</ul>';
+    el += '</section>';
+  });
+  el += '</div>';
+  return el;
+}
 %>
 <% if (page.posts && (is_category() || is_tag())) { %>
   <%- partial('index') %>
 <% } else { %>
   <% page.title = __('btn.archives'); %>
   <%- partial('_partial/main/navbar/list_post') %>
-  <div class='post-list'>
-  	<% var years = []; %>
-  	<% site.posts.sort('date', -1).each(function(post) { %>
-  		<% post.year = date(post.date, 'YYYY'); %>
-  		<% if (post.year && (years.includes(post.year) == false) && (post.title || post.date)) { %>
-  			<% years.push(post.year); %>
-  		<% } %>
-  	<% }); %>
-  	<% years.forEach((year, i) => { %>
-  		<article class='<%- scrollreveal() %>' id='archive'>
-  			<div class='archive-header h4'><%= year %></div>
-  			<% site.posts.sort('date', -1).filter(function (post) { %>
-  				<% post.year = date(post.date, 'YYYY'); %>
-  		    <% return post.year == year; %>
-  		  <% }).each(function(post) { %>
-  				<div class='archive-list'>
-            <a class='post fs14' href="<%= url_for(post.link || post.path) %>">
-    					<time><%= date(post.date, 'MM-DD') %></time>
-    					<span>
-                <% if (post.title) { %>
-      						<%- post.title %>
-      					<% } else if (post.date) { %>
-      						<%= date(post.date, config.date_format) %>
-      					<% } %>
-              </span>
-    				</a>
-          </div>
-  			<% }); %>
-  		</article>
-  	<% }); %>
-  </div>
+  <%- layout_archive() %>
 <% } %>

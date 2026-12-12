@@ -32,6 +32,9 @@ meta:
   license: 授權條款
   ai: AI 參與寫作
   share: 分享文章
+  post_count:
+    one: '%d 篇文章'
+    other: '%d 篇文章'
   date_suffix:
     just: 剛剛
     min: 分鐘前

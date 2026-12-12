@@ -32,6 +32,9 @@ meta:
   license: License
   ai: AI used in writing
   share: Share
+  post_count:
+    one: '%d post'
+    other: '%d posts'
   date_suffix:
     just: Just
     min: minutes ago

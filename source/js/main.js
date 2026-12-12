@@ -301,11 +301,11 @@ const init = {
       check();
     }
   },
-  // 列表页：鼠标移到哪张卡片上，页面顶部的色晕就慢慢变成那篇文章的颜色。见 css/_layouts/wash.styl
+  // 列表页：鼠标移到哪张卡片（归档页是哪一行）上，页面顶部的色晕就慢慢变成那篇文章的颜色。见 css/_layouts/wash.styl
   wash: () => {
     // 吸顶的分栏照着色晕的颜色垫底，要跟着一起变
     const tinted = document.querySelectorAll('.wash, .nav-wrap');
-    const cards = document.querySelectorAll('.post-list .post-card.accent-scope');
+    const cards = document.querySelectorAll('.post-list .post-card.accent-scope, .archive-posts a.accent-scope');
     if (tinted.length == 0 || cards.length == 0 || !window.matchMedia('(hover: hover)').matches) return;
     let timer = null;
     cards.forEach(card => {

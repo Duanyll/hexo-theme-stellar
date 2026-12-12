@@ -1,35 +1,107 @@
 // 归档、分类、标签三个索引页（layout/archive.ejs、categories.ejs、tags.ejs）
 
-// 归档：一年一组
-.post-list #archive
-  padding: 1rem
-  .archive-header
-    display: block
-    margin-bottom: .5rem
-    padding-bottom: .5rem
-    font-family: $ff-code
-    font-weight: 600
-    line-height: 1.2
+// 归档：一年一组，结构见 layout/archive.ejs。
+//
+// 年份是一行描边的大字，垫在这一组后面：上半截露在两组之间，下半截被第一行盖住，
+// 左边探出卡片 --year-bleed 宽。
+//
+// 探出去的这一截正好落在吸顶分栏毛玻璃的淡出段里（partial/navbar.styl），滚到分栏下面时会漏出半个字。
+// 所以归档页把毛玻璃左边实心的部分加宽到盖住年份（--nav-reach），淡出段跟着往外挪。
+// 1400px 以下侧栏和主栏挨着，两栏的内容之间只有 2rem，年份少探一点、淡出短一点，不压到侧栏上；
+// 手机上分栏本来就通栏，只要年份不探出屏幕。
+
+$year-size = 8rem // 年份的字号，也是它那一行的高度
+$year-rise = 4rem // 年份比这一组的顶高出多少
+$year-stroke = 2px // 描边的粗细
+
+.l_main:has(.post-list.archive)
+  --year-bleed: 1rem
+  .nav-wrap
+    --nav-reach: var(--year-bleed)
+    --nav-fade: 1rem
+  @media screen and (min-width: 1400px)
+    --year-bleed: 1.5rem
+    .nav-wrap
+      --nav-fade: 2rem
+  @media screen and (max-width: $device-mobile-max)
+    --year-bleed: .5rem
+
+.archive-year
+  position: relative
+  margin-top: $year-rise + 1.5rem
+  &:first-child
+    margin-top: $year-rise + .5rem
+  .year
+    position: absolute
+    top: - $year-rise
+    left: unquote('calc(-1 * var(--year-bleed, 1rem))')
+    margin: 0
+    // 很窄的手机上四位数排不下，跟着屏幕缩一点
+    font-size: 'min(%s, 37vw)' % $year-size
+    font-weight: 800
+    line-height: 1
+    letter-spacing: .02em
+    white-space: nowrap
+    // 只要描边，不要填充。直接把填充设成透明的话，可变字体里笔画重叠的轮廓也会被描出来（6 的肚子里多一道线），
+    // 所以先描边、再用填充盖住字形里面的一半，然后整个乘到背景上：白色乘上去等于没画，只剩外面的一圈线
+    color: #fff
+    -webkit-text-stroke: ($year-stroke * 2) unquote('color-mix(in srgb, var(--text-p0) 12%, #fff)')
+    paint-order: stroke fill
+    mix-blend-mode: multiply
+    pointer-events: none
+    disable-select()
+  .count
+    position: relative
+    margin: 0
+    padding: 0 1rem
+    font-size: $fs-14
+    line-height: 1.5rem
     color: var(--text-p3)
-    border-bottom: 1px solid var(--block-border)
-    transition: color .2s $ease
-  a.post
+
+// 深色下反过来：黑色的填充、亮的描边，用滤色叠上去
++dark()
+  .archive-year .year
+    color: #000
+    -webkit-text-stroke-color: unquote('color-mix(in srgb, var(--text-p0) 16%, #000)')
+    mix-blend-mode: screen
+
+// 一行一篇。悬停时的颜色是这篇文章自己的 accent，和首页的卡片一样
+.archive-posts
+  position: relative
+  display: grid
+  gap: 6px
+  margin: .5rem 0 0
+  padding: 0
+  list-style: none
+  a
     display: flex
     align-items: baseline
-    padding: 0.25rem 0
+    gap: 1rem
+    padding: .5rem 1rem
+    line-height: 1.5
     color: var(--text-p1)
-    transition: color .2s $ease
+    background: var(--card)
+    border: 1px solid var(--block-border)
+    border-radius: 10px
+    transition: color .3s $ease, background-color .3s $ease, border-color .3s $ease
     &:hover
       color: var(--accent-ink)
-    time
-      font-family: $ff-code
-      font-size: $fs-13
-      margin-right: 1em
-      flex-shrink: 0
-      color: var(--text-p3)
-  &:hover
-    .archive-header
-      color: var(--text-p0)
+      background: var(--accent-tint)
+      border-color: var(--accent-line)
+  time
+    flex: none
+    font-family: $ff-code
+    font-size: $fs-12
+    color: var(--text-p3)
+  .title
+    flex: 1
+    min-width: 0
+  svg.arrow
+    align-self: center
+    color: var(--text-p3)
+    transition: color .3s $ease
+  a:hover svg.arrow
+    color: var(--accent-ink)
 
 // 分类
 .post-list #cats
