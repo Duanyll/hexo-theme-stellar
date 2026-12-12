@@ -83,9 +83,26 @@ card-cover-top()
 @media screen and (min-width: $device-mobile + 1)
   .post-card.cover-side
     card-cover-side()
+    cover-icons-corner(1px)
 @media screen and (max-width: $device-mobile)
   .post-card.cover-side
     card-cover-top()
+
+// 占位封面上的图标（_common/cover.styl）。封面铺在字后面或者挤在右边一栏的时候，图标缩在右下角，
+// 那里只有标签那一行的空当；横在顶上的时候和文章头图一样摆。悬停时往上浮一点、摆正一点
+.post-card.cover-fade
+  cover-icons-corner(1px)
+  @media screen and (max-width: $device-mobile)
+    .cover-icons
+      --u: .8px
+.post-card .cover-icon
+  transition: transform .5s $ease
+  &:nth-child(2)
+    transition-delay: .04s
+  &:nth-child(3)
+    transition-delay: .08s
+.post-card:hover .cover-icon
+  transform: unquote('translateY(calc(var(--s) * var(--u) * -.08)) rotate(calc(var(--r) * .6))')
 
 .post-card .card-body
   position: relative

@@ -28,7 +28,7 @@ function layout_post_card(layout, post, content) {
       if (look.image) {
         el += '<img class="cover-art" loading="lazy" alt="" src="' + look.image + '">';
       } else {
-        el += '<div class="cover-art"></div>';
+        el += '<div class="cover-art">' + look.icons + '</div>';
       }
       el += '</div>';
     }

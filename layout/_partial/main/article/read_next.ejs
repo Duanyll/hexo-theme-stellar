@@ -43,7 +43,7 @@ function layoutDiv() {
       const look = post_look(target);
       attrs = ' style="' + look.style + '"';
       cover = '<div class="card-cover" style="view-transition-name:cover-' + look.id + '">';
-      cover += look.image ? '<img class="cover-art" loading="lazy" alt="" src="' + look.image + '">' : '<div class="cover-art"></div>';
+      cover += look.image ? '<img class="cover-art" loading="lazy" alt="" src="' + look.image + '">' : '<div class="cover-art">' + look.icons + '</div>';
       cover += '</div>';
     }
     el += '<a class="item has-arrow' + (attrs ? ' accent-scope' : '') + '" id="' + id + '" href="' + url_for(target.path) + '"' + attrs + '>';

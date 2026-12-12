@@ -1,6 +1,7 @@
 // 文章封面。颜色和图由 scripts/helpers/cover.js 算出来，写在带 .accent-scope 的元素上：
 //
 //   .cover-art                 占位封面，背景是 --cover（深色下 --cover-dark），上面盖一层颗粒
+//     .cover-icons             占位封面上的图标，见本文件后半
 //   img.cover-art              front-matter 里指定了图片的
 //
 // 这里只管怎么画，放在哪、多大由用它的地方定：列表卡片（_layouts/list.styl）、
@@ -38,3 +39,168 @@ img.cover-art
     background-image: var(--cover-dark)
   img.cover-art
     filter: brightness(.85)
+
+// 占位封面上的图标，front-matter 里写了 cover_icons 的文章才有（scripts/helpers/cover.js）：
+//
+//   div.cover-art
+//     div.cover-icons.tiles|bleed
+//       span.cover-icon > svg      最多三个，第一个是主角
+//
+// 每个图标用四个数摆：--s 边长，--x 离右边多远，--y 离底边多远（负数就是伸出去，被封面的边裁掉），--r 转多少。
+// 单位是 --u。默认 --u 是封面高度的 1%，一组图标跟着封面缩放，文章头图用的就是这种；
+// 列表卡片上字压着封面，那里用下面的 cover-icons-corner() 把图标缩到右下角。
+div.cover-art
+  container-type: size
+  overflow: hidden
+
+.cover-icons
+  position: absolute
+  top: 0
+  right: 0
+  bottom: 0
+  left: 0
+  // 自成一层：图标之间的 z-index 不出这一层，颗粒还是盖在最上面
+  z-index: 0
+  --u: 1cqh
+
+.cover-icon
+  position: absolute
+  box-sizing: border-box
+  aspect-ratio: 1
+  height: unquote('calc(var(--s) * var(--u))')
+  right: unquote('calc(var(--x) * var(--u))')
+  bottom: unquote('calc(var(--y) * var(--u))')
+  transform: unquote('rotate(var(--r))')
+  svg
+    display: block
+    width: 100%
+    height: 100%
+    overflow: visible
+
+// tiles：每个图标装在一块磨砂玻璃方块里，几块叠在一起，图标本身是完整的
+.cover-icons.tiles
+  color: unquote('oklch(.4 .13 var(--accent-h))')
+  .cover-icon
+    padding: unquote('calc(var(--s) * var(--u) * .23)')
+    border-radius: unquote('calc(var(--s) * var(--u) * .24)')
+    background: linear-gradient(145deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, .3))
+    border: 1px solid rgba(255, 255, 255, .75)
+    box-shadow: unquote('0 calc(var(--s) * var(--u) * .03) calc(var(--s) * var(--u) * .12) oklch(.45 .14 var(--accent-h) / .22)')
+    &:nth-child(1)
+      --s: 78
+      --x: 14
+      --y: -16
+      --r: -10deg
+      z-index: 3
+    &:nth-child(2)
+      --s: 58
+      --x: 80
+      --y: 34
+      --r: 9deg
+      z-index: 2
+    &:nth-child(3)
+      --s: 44
+      --x: 122
+      --y: -6
+      --r: -5deg
+      z-index: 1
+    // 只有一个的时候大一点
+    &:only-child
+      --s: 86
+      --x: 22
+      --y: -20
+  svg [stroke-width]
+    stroke-width: 1.6
+
+// bleed：图标本身放大、倾斜，主角有一部分伸到封面外面。
+// 线条图标把线画细；填充的图标（品牌图标、Material）画成半透明的形状加一圈描边，放大了不至于是一整块白
+.cover-icons.bleed
+  color: unquote('oklch(.995 .01 var(--accent-h))')
+  .cover-icon
+    &:nth-child(1)
+      --s: 128
+      --x: -12
+      --y: -36
+      --r: -14deg
+      --sw: 1
+      --sw-fill: .3
+      opacity: .95
+    &:nth-child(2)
+      --s: 60
+      --x: 126
+      --y: 54
+      --r: 12deg
+      --sw: 1.25
+      opacity: .8
+    &:nth-child(3)
+      --s: 40
+      --x: 170
+      --y: 6
+      --r: -8deg
+      --sw: 1.5
+      --sw-fill: .45
+      opacity: .7
+  svg
+    // 浅色的封面上白线不够显，垫一圈带颜色的影子
+    filter: unquote('drop-shadow(0 var(--u) calc(3 * var(--u)) oklch(.5 .16 var(--accent-h) / .45))')
+    [fill="currentColor"]
+      fill-opacity: .3
+      stroke: currentColor
+      stroke-linejoin: round
+      stroke-width: var(--sw-fill, .35)
+    [stroke-width]
+      stroke-width: var(--sw, 1.5)
+
++dark()
+  .cover-icons.tiles
+    color: unquote('oklch(.95 .04 var(--accent-h))')
+    .cover-icon
+      background: linear-gradient(145deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06))
+      border-color: rgba(255, 255, 255, .22)
+      box-shadow: unquote('0 calc(var(--s) * var(--u) * .03) calc(var(--s) * var(--u) * .12) rgba(0, 0, 0, .3)')
+  .cover-icons.bleed
+    color: unquote('oklch(.93 .05 var(--accent-h))')
+    .cover-icon
+      &:nth-child(1)
+        opacity: .6
+      &:nth-child(2)
+        opacity: .5
+      &:nth-child(3)
+        opacity: .4
+    svg
+      filter: none
+
+// 把一组图标缩到封面的右下角，大小固定（$u 是一个单位的长度），不跟着封面的高矮变。
+// 字压在封面上的地方用：列表卡片、上一篇下一篇
+cover-icons-corner($u)
+  .cover-icons
+    --u: $u
+  .tiles .cover-icon
+    &:nth-child(1)
+      --s: 84
+      --x: 10
+      --y: -22
+    &:nth-child(2)
+      --s: 54
+      --x: 86
+      --y: -12
+    &:nth-child(3)
+      --s: 42
+      --x: 134
+      --y: -10
+  .bleed .cover-icon
+    &:nth-child(1)
+      --s: 112
+      --x: -12
+      --y: -30
+      --sw: 1.25
+    &:nth-child(2)
+      --s: 50
+      --x: 100
+      --y: -8
+      --sw: 1.5
+    &:nth-child(3)
+      --s: 34
+      --x: 154
+      --y: -4
+      --sw: 1.75

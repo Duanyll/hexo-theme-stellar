@@ -1,12 +1,13 @@
 /**
  * 每篇文章的封面和 accent 色。
  *
- *   post_look(post)  -> { id, hue, image, style, layout }
+ *   post_look(post)  -> { id, hue, image, style, layout, icons }
  *     id     这篇文章的短标识，页面切换时用它把列表里的封面和文章页的封面对上
  *     hue    accent 的色相（OKLCH，0-360）
  *     image  front-matter 里 cover 写的图片地址，没写就是 null
  *     style  写到元素 style 上的变量：--accent-h，没有图片时还有 --cover / --cover-dark
  *     layout 封面在列表卡片上怎么摆：fade / side / top / none，见下
+ *     icons  画在占位封面上的图标，一段 HTML，放进 div.cover-art 里；没有就是空字符串，见下
  *   accent_hue(text) -> 由一段文字算出的色相，文档按项目名取色用
  *
  * 没写 cover 的文章用占位封面：几层 CSS 渐变叠出来的色块，和内容无关，
@@ -22,6 +23,18 @@
  *   top   横在卡片顶上，字在下面
  *   none  卡片上不放封面。front-matter 写了 cover: false 的文章是这种，文章页也不显示头图
  * front-matter 里写 cover_layout 可以给单篇文章指定。
+ *
+ * 占位封面上可以画一到三个图标，让封面和内容沾点边。front-matter 里写 cover_icons，第一个是主角：
+ *   cover_icons:
+ *     - simple-icons:nvidia
+ *     - lucide:gpu
+ * 名字是 Iconify 的写法「图标集:图标名」，在 https://icon-sets.iconify.design 上能搜。
+ * 图标集就是站点装的 @iconify-json/<图标集> 包，装了哪套就能用哪套；要单色的图标集，彩色的不会跟着封面变色。
+ * 画法有两种（样式在 css/_common/cover.styl），主题配置 article.cover_icon_style 定默认的，
+ * front-matter 里写 cover_icon_style 可以给单篇文章指定：
+ *   tiles  每个图标装在一块磨砂玻璃方块里，几块叠在一起
+ *   bleed  图标本身放大、倾斜，伸出封面的部分被裁掉
+ * 用了图片的封面不画图标。
  *
  * 模板里把 style 写在带 accent-scope 类的元素上，颜色怎么从色相算出来见 css/_defines/theme.styl，
  * 封面怎么画见 css/_common/cover.styl。
@@ -126,12 +139,71 @@ function parseHue(value) {
 }
 
 const LAYOUTS = ['fade', 'side', 'top', 'none'];
+const ICON_STYLES = ['tiles', 'bleed'];
+const MAX_ICONS = 3;
+
+const iconSets = new Map();
+
+// 一个图标的 <svg>。找不到就是 null，原因写在日志里
+function iconSvg(id, where) {
+  const m = /^([a-z0-9-]+):([a-z0-9-]+)$/.exec(id);
+  if (!m) {
+    hexo.log.warn(`cover_icons 里的图标要写成「图标集:图标名」，比如 lucide:cpu：${id}（${where}）`);
+    return null;
+  }
+  const [, prefix, name] = m;
+  if (!iconSets.has(prefix)) {
+    let set = null;
+    try {
+      set = require(`@iconify-json/${prefix}/icons.json`);
+    } catch (e) {
+      hexo.log.warn(`cover_icons 用到的图标集没有装，yarn add @iconify-json/${prefix} 之后才能用`);
+    }
+    iconSets.set(prefix, set);
+  }
+  const set = iconSets.get(prefix);
+  if (!set) return null;
+  // 改过名的图标，旧名字记在 aliases 里
+  let icon = set.icons[name];
+  for (let alias = name; !icon && set.aliases && set.aliases[alias];) {
+    alias = set.aliases[alias].parent;
+    icon = set.icons[alias];
+  }
+  if (!icon) {
+    hexo.log.warn(`cover_icons：${prefix} 里没有叫 ${name} 的图标（${where}）`);
+    return null;
+  }
+  const box = ['left', 'top', 'width', 'height'].map(k => icon[k] ?? set[k] ?? (k === 'width' || k === 'height' ? 16 : 0));
+  return `<svg viewBox="${box.join(' ')}" aria-hidden="true">${icon.body}</svg>`;
+}
+
+function iconLayer(post, where) {
+  if (post.cover_icons == null) return '';
+  let ids = [].concat(post.cover_icons).map(String);
+  if (ids.length > MAX_ICONS) {
+    hexo.log.warn(`cover_icons 最多 ${MAX_ICONS} 个，多出来的不画：${where}`);
+    ids = ids.slice(0, MAX_ICONS);
+  }
+  const svgs = ids.map(id => iconSvg(id.trim(), where)).filter(Boolean);
+  if (!svgs.length) return '';
+
+  let style = post.cover_icon_style;
+  if (style != null && !ICON_STYLES.includes(style)) {
+    hexo.log.warn(`cover_icon_style 应该是 ${ICON_STYLES.join(' / ')} 之一：${where}`);
+    style = null;
+  }
+  if (style == null) {
+    const preferred = hexo.theme.config.article && hexo.theme.config.article.cover_icon_style;
+    style = ICON_STYLES.includes(preferred) ? preferred : ICON_STYLES[0];
+  }
+  return `<div class="cover-icons ${style}">${svgs.map(svg => `<span class="cover-icon">${svg}</span>`).join('')}</div>`;
+}
 
 const cache = new Map();
 
 function look(post) {
   const seed = String(post.cover_seed || post.path || post.title || '');
-  const key = [seed, post.cover, post.cover_color, post.cover_layout].join('|');
+  const key = [seed, post.cover, post.cover_color, post.cover_layout, post.cover_icons, post.cover_icon_style].join('|');
   if (cache.has(key)) return cache.get(key);
 
   const art = generate(seed);
@@ -161,7 +233,8 @@ function look(post) {
     }
   }
 
-  const result = { id: hash(seed).toString(36), hue, image, style, layout };
+  const icons = image ? '' : iconLayer(post, post.source || seed);
+  const result = { id: hash(seed).toString(36), hue, image, style, layout, icons };
   cache.set(key, result);
   return result;
 }
