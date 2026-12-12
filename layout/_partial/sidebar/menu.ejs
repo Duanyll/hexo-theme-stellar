@@ -1,24 +1,34 @@
 <%
+// 侧栏的导航。样式在 css/_layouts/sidebar/header.styl
+//
+//   nav.menu                style 里 --n 是一共几项，--i 是当前页在第几项（从 0 数）
+//     span.pill             当前项下面那块底，样式按 --n、--i 把它摆过去。当前页不属于任何一项时没有
+//     a.nav-item(.active)
 function layoutDiv() {
+  const ids = Object.keys(theme.sidebar.menu).filter(id => {
+    const item = theme.sidebar.menu[id];
+    return !(item == undefined || item.length == 0);
+  });
+  const active = ids.indexOf(page.menu_id);
   var el = '';
   el += '<nav class="menu dis-select';
   if (where == 'main') {
     el += ' mobile-hidden';
   }
-  el += '">';
-  for (let id of Object.keys(theme.sidebar.menu)) {
-    let item = theme.sidebar.menu[id];
-    if (item == undefined || item.length == 0) {
-      continue;
-    }
+  el += '" style="--n:' + ids.length + (active < 0 ? '' : ';--i:' + active) + '">';
+  if (active >= 0) {
+    el += '<span class="pill" aria-hidden="true"></span>';
+  }
+  ids.forEach((id, i) => {
+    const item = theme.sidebar.menu[id];
     el += '<a class="nav-item';
-    if (id == page.menu_id) {
+    if (i == active) {
       el += ' active';
     }
     el += '" href="' + url_for(md_link(item)) + '">';
     el += __(md_text(item));
     el += '</a>';
-  }
+  });
   el += '</nav>';
   return el;
 }

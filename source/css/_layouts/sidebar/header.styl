@@ -2,13 +2,23 @@
   nav.menu
     margin-bottom: 0
 
+// 导航，结构见 layout/_partial/sidebar/menu.ejs。一条胶囊形的轨道，每一项等宽，
+// 当前页那一项下面垫一块浮起来的底（.pill）。
+//
+// .pill 不在链接里面，是轨道里单独的一层，按「一共几项、当前是第几项」算出位置。
+// 这样翻页时（页面过渡见 _layouts/transition.styl）只有它从旧的一项滑到新的一项，字留在原地换颜色：
+// 它和每一项各有自己的 view-transition-name，每一项排在它后面，过渡的时候压在它上面。
+$menu-pad = 3px
+$menu-gap = 2px
+
 nav.menu
+  position: relative
   margin: 1rem 0
-  padding: 2px
-  gap: 2px
+  padding: $menu-pad
+  gap: $menu-gap
   background: unquote('color-mix(in srgb, var(--block) 70%, transparent)')
   border: 1px solid var(--block-border)
-  border-radius: 9px
+  border-radius: 999px
   display: flex
   flex-wrap: wrap
   &::-webkit-scrollbar
@@ -17,26 +27,48 @@ nav.menu
     background: transparent
   &::-webkit-scrollbar-thumb
     display: none
+  .pill
+    position: absolute
+    top: $menu-pad
+    bottom: $menu-pad
+    --w: 'calc((100% - %s - (var(--n) - 1) * %s) / var(--n))' % ($menu-pad * 2 $menu-gap)
+    left: 'calc(%s + var(--i) * (var(--w) + %s))' % ($menu-pad $menu-gap)
+    width: var(--w)
+    border-radius: 999px
+    background: var(--card)
+    box-shadow: 0 0 0 1px var(--block-border), 0 1px 3px rgba(0, 0, 0, .08)
+    view-transition-name: menu-pill
   a.nav-item
+    // 定位了才画在 .pill 上面
+    position: relative
     text-overflow: ellipsis
     word-break: keep-all
-    border-radius: 6px
+    border-radius: 999px
     font-size: $fs-14
     font-weight: 500
     overflow: hidden
-    padding: 0.375rem 0.5rem
+    padding: 0.375rem 0.75rem
     color: var(--text-p3)
     text-align: center
     transition: color .2s $ease, background-color .2s $ease
-    &:hover
+    &:hover, &.active
       color: var(--text-p0)
-    &.active
-      color: var(--text-p0)
-      background: var(--card)
-      box-shadow: 0 0 0 1px var(--block-border)
+    &:not(.active):hover
+      background: unquote('color-mix(in srgb, var(--text-p0) 5%, transparent)')
+  for $i in 1..6
+    a.nav-item:nth-of-type({$i})
+      view-transition-name: unquote('menu-item-' + $i)
 
+// 深色下卡片的颜色比轨道还暗，垫在下面像是凹进去的；换成比轨道亮的一层
++dark()
+  nav.menu .pill
+    background: unquote('color-mix(in srgb, var(--text-p0) 13%, transparent)')
+    box-shadow: 0 0 0 1px var(--block-border)
+
+// 等宽：.pill 的位置是按等宽算的
 .l_left .menu a.nav-item
-  flex-grow: 1
+  flex: 1 1 0
+  min-width: 0
 
 
 .logo-wrap
