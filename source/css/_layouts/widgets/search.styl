@@ -10,9 +10,29 @@
 // 两个都注册成了数字，所以能过渡：每个颜色的色相沿色环上近的一边转过去，中途不发灰。
 // 进页面时从上一页的状态过渡过来，起点 --line-from-t / --line-from-h 和流动的相位 --line-delay
 // 由 layout.ejs 里 <body> 开头的脚本写在 <html> 上。
-$line-rainbow = (.877 .149 201.2) (.889 .177 169) (.926 .203 117.4) (.837 .168 82.4) (.691 .295 335.5) (.621 .298 314)
-$line-accent = (.82 .19 40) (.76 .21 13) (.7 .23 -13) (.64 .26 -40) (.7 .23 -13) (.76 .21 13)
+//
+// 两套颜色在浅色和深色下各有一份。深色背景上用又亮又艳的；浅色的页面顶上有一层色晕，不是白的，
+// 亮的那份里青、绿、黄几个颜色和它差不多亮，细细一条线几乎看不见，所以浅色下把它们压暗：
+// 彩虹的前四个压暗、色相往深处挪一点，洋红和紫本来就够深，不动；收拢的那套整体暗一档
+$line-rainbow = (.73 .145 218) (.75 .19 156) (.8 .195 121) (.77 .17 70) (.691 .295 335.5) (.621 .298 314)
+$line-rainbow-dark = (.877 .149 201.2) (.889 .177 169) (.926 .203 117.4) (.837 .168 82.4) (.691 .295 335.5) (.621 .298 314)
+$line-accent = (.75 .19 40) (.71 .21 13) (.67 .23 -13) (.62 .26 -40) (.67 .23 -13) (.71 .21 13)
+$line-accent-dark = (.82 .19 40) (.76 .21 13) (.7 .23 -13) (.64 .26 -40) (.7 .23 -13) (.76 .21 13)
 $line-period = 10s // layout.ejs 里的脚本按同一个周期算相位
+
+// 六个颜色的自定义属性：--line-t 为 0 时是 $rainbow，为 1 时是 $accent
+line-colors($rainbow, $accent)
+  for $r, $i in $rainbow
+    --line-{$i + 1}: 'oklch(%s %s %s)' % ($r[0] $r[1] $r[2])
+  // 收拢要用 mod() 算角度差，不认它的旧浏览器就一直是上面的彩虹
+  @supports (line-height: mod(3, 2))
+    for $r, $i in $rainbow
+      $a = $accent[$i]
+      $dl = round($a[0] - $r[0], 3)
+      $dc = round($a[1] - $r[1], 3)
+      $dh = round($a[2] - $r[2] + 180, 1)
+      // 色相：从彩虹的色相出发，往「强调色 + 偏移」走，mod 那一段是色环上近的一边的角度差
+      --line-{$i + 1}: 'oklch(calc(%s + %s * var(--line-t)) calc(%s + %s * var(--line-t)) calc(%s + (mod(var(--line-h) + %s, 360) - 180) * var(--line-t)))' % ($r[0] $dl $r[1] $dc $r[2] $dh)
 
 @css {
   @property --line-t { syntax: '<number>'; inherits: true; initial-value: 0; }
@@ -32,17 +52,7 @@ $line-period = 10s // layout.ejs 里的脚本按同一个周期算相位
     // 彩虹不看 --line-h；从文章页回来时让它停在上一页的色相上，免得一边散开一边转
     --line-h: var(--line-from-h, 0)
     transition: unquote('--line-t 1.4s ease-in-out .3s, --line-h 1.4s ease-in-out .3s')
-    for $r, $i in $line-rainbow
-      --line-{$i + 1}: 'oklch(%s %s %s)' % ($r[0] $r[1] $r[2])
-    // 收拢要用 mod() 算角度差，不认它的旧浏览器就一直是上面的彩虹
-    @supports (line-height: mod(3, 2))
-      for $r, $i in $line-rainbow
-        $a = $line-accent[$i]
-        $dl = round($a[0] - $r[0], 3)
-        $dc = round($a[1] - $r[1], 3)
-        $dh = round($a[2] - $r[2] + 180, 1)
-        // 色相：从彩虹的色相出发，往「强调色 + 偏移」走，mod 那一段是色环上近的一边的角度差
-        --line-{$i + 1}: 'oklch(calc(%s + %s * var(--line-t)) calc(%s + %s * var(--line-t)) calc(%s + (mod(var(--line-h) + %s, 360) - 180) * var(--line-t)))' % ($r[0] $dl $r[1] $dc $r[2] $dh)
+    line-colors($line-rainbow, $line-accent)
     &:after
       content: ''
       position absolute
@@ -116,6 +126,10 @@ $line-period = 10s // layout.ejs 里的脚本按同一个周期算相位
 .search-wrapper.noresult
   .search-no-result
     display: block
+
++dark()
+  .search-wrapper >.search-form
+    line-colors($line-rainbow-dark, $line-accent-dark)
 
 @keyframes line-flow
   from
