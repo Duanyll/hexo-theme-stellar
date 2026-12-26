@@ -89,6 +89,15 @@ scrollbar-codeblock($height = 4px)
       background: var(--text-meta)
       &:hover
         background: var(--text-p3)
+  // Firefox 不认 ::-webkit-scrollbar，用标准属性做同样的效果。
+  // 不能直接写：Chrome 看到 scrollbar-color 就不管上面的 ::-webkit-scrollbar 了。
+  // 条件本该写 not selector(::-webkit-scrollbar)，但 Stylus 解析不了，会把整块悄悄丢掉；
+  // -moz-appearance 只有 Firefox 认
+  @supports (-moz-appearance: none)
+    scrollbar-width: thin
+    scrollbar-color: transparent transparent
+    &:hover
+      scrollbar-color: var(--text-meta) transparent
 
 
 hover-block($v, $h, $br = 4px)

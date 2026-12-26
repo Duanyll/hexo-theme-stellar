@@ -100,7 +100,7 @@ h1.article-title
     font-weight: 500
   h4,h5,h6
     font-weight: 600
-  h1+h2
+  h1+h2, h1+.markdown-source+h2
     margin-top: -0.5rem
   h2+h3
     margin-top: -0.5rem
@@ -155,3 +155,26 @@ h1.article-title
   scrollbar-codeblock(convert(hexo-config('style.codeblock.scrollbar')))
   @media print
     overflow-x: clip
+
+// 正文开头给程序看的 markdown 链接（layout/_partial/main/article/markdown_link.ejs）。
+// 读者看不见；用 Tab 键移到上面时显示成一行小字
+.md-text .markdown-source
+  position: absolute
+  width: 1px
+  height: 1px
+  margin: 0
+  overflow: hidden
+  clip-path: inset(50%)
+  white-space: nowrap
+  &:focus-within
+    position: static
+    width: auto
+    height: auto
+    margin: 0 0 1rem
+    overflow: visible
+    clip-path: none
+    white-space: normal
+    font-size: $fs-12
+    color: var(--text-p3)
+    a
+      color: inherit

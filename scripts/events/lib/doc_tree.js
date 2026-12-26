@@ -11,7 +11,8 @@ class WikiPage {
     this.title = page.title
     this.seo_title = page.seo_title
     this.path = page.path
-    this.path_key = page.path.replace('.html', '')
+    // 站点把页面发布成 foo/index.html（scripts/page-path.js），也兼容 Hexo 默认的 foo.html
+    this.path_key = page.path.replace(/(\/index)?\.html$/, '')
     this.layout = page.layout
     this.updated = page.updated
   }

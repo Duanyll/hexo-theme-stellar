@@ -17,6 +17,7 @@ if (theme.plugins.heti && theme.plugins.heti.enable) {
 <%- partial('_partial/main/navbar/breadcrumb') %>
 <article class='md-text content<%- heti %> <%- post.layout %><%- post.indent ? ' indent' : '' %><%- scrollreveal() %>'>
 <%- partial('_partial/main/article/article_header') %>
+<%- partial('_partial/main/article/markdown_link') %>
 <%
 var outdated = theme.article && theme.article.outdated_notice;
 if (outdated && outdated.enable) {

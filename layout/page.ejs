@@ -17,6 +17,7 @@ function layoutDiv() {
   }
   el += '<article class="md-text content ' + page.layout + (page.indent ? ' indent' : '') + scrollreveal() + '">';
   el += layoutTitle();
+  el += partial('_partial/main/article/markdown_link');
   if (page.content && page.content.length > 0) {
     el += page.content;
   }

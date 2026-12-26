@@ -1,0 +1,11 @@
+<%
+// 正文开头给程序看的一行：本页的 markdown 版本（站点的 scripts/markdown.js）。
+//
+// 抓网页的工具大多只取正文、不看 <head>，长页面还会被截断，所以链接放在正文的最前面，
+// 网址也写进文字里，只取文字不取链接的工具也拿得到。
+// 读者看不见，用 Tab 键移到链接上时才显示（css/_layouts/md.styl 的 .markdown-source）。
+const url = markdown_url(page);
+%>
+<% if (url) { %>
+<p class="markdown-source"><a href="<%- url %>">本页的 Markdown 源文件：<%- url %></a></p>
+<% } %>

@@ -70,7 +70,8 @@
 .article-header .article-tags
   margin-top: .875rem
 
-// 正文一上来就是标题时，不要再叠上标题自己的上边距
+// 正文一上来就是标题时，不要再叠上标题自己的上边距。
+// 中间隔着那行隐藏的 markdown 链接（md.styl 的 .markdown-source）也一样
 .md-text.content .article-header
-  &+h2, &+h3
+  &+h2, &+h3, &+.markdown-source+h2, &+.markdown-source+h3
     margin-top: 0

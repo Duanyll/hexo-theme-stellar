@@ -102,6 +102,10 @@ function generate_redirection() {
   <%- generate_redirection() %>
   
   <title><%- generate_title() %></title>
+  <%# 标准地址以斜杠结尾、不带 index.html：/2026/12/1/NFS-Saga/。同一页还能用 /…/index.html 打开 %>
+  <% if (page.layout != '404') { %>
+    <link rel="canonical" href="<%- full_url_for(page.path) %>">
+  <% } %>
 
   <% if (theme.open_graph && theme.open_graph.enable) { %>
     <%- open_graph(og_args()) %>
@@ -113,6 +117,10 @@ function generate_redirection() {
   <!-- feed -->
   <% if (config.feed && config.feed.path) { %>
     <%- feed_tag(config.feed.path, {title: config.title}) %>
+  <% } %>
+  <%# 本页的 markdown 版本，给读网页的程序用（站点的 scripts/markdown.js） %>
+  <% if (markdown_url(page)) { %>
+    <link rel="alternate" type="text/markdown" href="<%- markdown_url(page) %>" title="Markdown">
   <% } %>
 
   <link rel="preload" href="<%- url_for('/fonts/red-hat-display/red-hat-display-latin.woff2') %>" as="font" type="font/woff2" crossorigin>

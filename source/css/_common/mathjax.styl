@@ -4,8 +4,16 @@
 
 mjx-container[jax="SVG"]
   direction: ltr
+  // TeX 源码（.mjx-tex）和 SVG 之间不断行，否则快占满一行的公式会和 TeX 源码分在两行，
+  // 平白多出一行高度
+  white-space: nowrap
   >svg
     overflow: visible
+
+// 行内公式整个当成一个 inline-block。只在行内元素上写 nowrap，Chrome 连公式后面也不断行了；
+// 成了 inline-block，外面的断行就和只有一个 SVG 时一样
+mjx-container[jax="SVG"]:not([display="true"])
+  display: inline-block
 
 // 行间公式
 mjx-container[jax="SVG"][display="true"]
@@ -13,6 +21,8 @@ mjx-container[jax="SVG"][display="true"]
   text-align: center
   margin: 1em 0
   overflow: auto hidden
+  // 真的超宽时才有滚动条，样式和代码块一样：细，平时透明，鼠标移上去才显示
+  scrollbar-codeblock()
   &+br
     display: none
 mjx-container[jax="SVG"][justify="left"]
@@ -22,6 +32,19 @@ mjx-container[jax="SVG"][justify="right"]
 
 .MathJax path
   stroke-width: 3
+
+// 公式的 TeX 源码，站点的 scripts/mathjax.js 放在每个 SVG 前面。
+// 看不见，但复制正文时会带上。留在行内、不用绝对定位，排版就和没有它时一样：
+// 1px 宽的 inline-block，负的 margin 抵掉这 1px，SVG 从同一个位置开始画，
+// 这 1px 落在公式里面，不会伸出容器（伸出去行间公式就有滚动条）
+mjx-container > .mjx-tex
+  display: inline-block
+  width: 1px
+  height: 1px
+  margin-right: -1px
+  overflow: hidden
+  clip-path: inset(50%)
+  white-space: pre
 
 // 出错的公式标成红字黄底
 g[data-mml-node="merror"]
